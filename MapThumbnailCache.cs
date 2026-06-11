@@ -16,8 +16,9 @@ namespace MinecartTravelMenu
         /// target (16 px/tile, so 256x256 tiles). Such maps fall back to the placeholder.</summary>
         private const int MaxSourcePixels = 4096;
 
-        /// <summary>Longest edge of the cached downscaled thumbnail.</summary>
-        private const int MaxThumbPixels = 640;
+        /// <summary>Longest edge of the cached downscaled thumbnail. Sized with headroom
+        /// for the rendered-preview zoom (up to 600%) so crops stay reasonably sharp.</summary>
+        private const int MaxThumbPixels = 1024;
 
         public static Texture2D? GetOrRender(GameLocation location)
         {

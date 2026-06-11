@@ -22,6 +22,8 @@ namespace MinecartTravelMenu
                     config.Enabled = true;
                     config.ShowMapPreviews = true;
                     config.LiveMapFallback = true;
+                    config.RenderedPreviewsOnly = false;
+                    config.RenderedPreviewZoom = 200;
                     config.PreviewZoom = 1.0f;
                     config.ShowPrices = true;
                     config.DimUnaffordable = true;
@@ -71,6 +73,26 @@ namespace MinecartTravelMenu
                 setValue: v => config.LiveMapFallback = v,
                 name: () => ModEntry.T("config.liveMapFallback.name"),
                 tooltip: () => ModEntry.T("config.liveMapFallback.description")
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.RenderedPreviewsOnly,
+                setValue: v => config.RenderedPreviewsOnly = v,
+                name: () => ModEntry.T("config.renderedPreviewsOnly.name"),
+                tooltip: () => ModEntry.T("config.renderedPreviewsOnly.description")
+            );
+
+            api.AddNumberOption(
+                mod: mod.ModManifest,
+                getValue: () => config.RenderedPreviewZoom,
+                setValue: v => config.RenderedPreviewZoom = v,
+                name: () => ModEntry.T("config.renderedPreviewZoom.name"),
+                tooltip: () => ModEntry.T("config.renderedPreviewZoom.description"),
+                min: 100,
+                max: 600,
+                interval: 25,
+                formatValue: v => v + "%"
             );
 
             api.AddNumberOption(

@@ -11,7 +11,11 @@
   "config.showMapPreviews.description": "A célállomás neve alatt a világtérkép egy részletét mutatja.",
   "config.liveMapFallback.name": "Hiányzó előnézetek renderelése",
   "config.liveMapFallback.description": "A világtérkép-adatok nélküli célokhoz (egyes moddolt helyek) a tényleges térképről készít kis pillanatképet helykitöltő helyett.",
-  "config.previewZoom.name": "Előnézet nagyítása",
+  "config.renderedPreviewsOnly.name": "Csak renderelt előnézetek",
+  "config.renderedPreviewsOnly.description": "A világtérkép grafikája helyett minden cél tényleges térképének élő renderelését mutatja. A renderelés helyenként és naponta egyszer készül, majd gyorsítótárba kerül; a nem renderelhető térképeknél a világtérkép grafikája marad a tartalék.",
+  "config.renderedPreviewZoom.name": "Renderelt előnézet nagyítása",
+  "config.renderedPreviewZoom.description": "A renderelt térkép-előnézetek nagyítása. 100% a teljes térképet a cellába illeszti; nagyobb értékek az érkezési pont köré közelítenek.",
+  "config.previewZoom.name": "Világtérkép-előnézet nagyítása",
   "config.previewZoom.description": "Mennyire közelítenek rá a világtérkép-előnézetek. Az 1.0 a játékbeli térképképernyő léptékének felel meg.",
 
   "config.section.title.prices": "Jegyárak",

@@ -11,7 +11,11 @@
   "config.showMapPreviews.description": "Zeigt unter jedem Zielnamen einen Ausschnitt der Weltkarte.",
   "config.liveMapFallback.name": "Fehlende Vorschauen rendern",
   "config.liveMapFallback.description": "Für Ziele ohne Weltkarten-Daten (manche Mod-Orte) wird ein kleiner Schnappschuss der echten Karte gerendert statt eines Platzhalters.",
-  "config.previewZoom.name": "Vorschau-Zoom",
+  "config.renderedPreviewsOnly.name": "Nur gerenderte Vorschauen",
+  "config.renderedPreviewsOnly.description": "Zeigt statt der Weltkarten-Grafik eine Live-Renderansicht der tatsächlichen Karte jedes Ziels. Renderings entstehen einmal pro Ort und Tag und werden zwischengespeichert; für nicht renderbare Karten bleibt die Weltkarten-Grafik der Fallback.",
+  "config.renderedPreviewZoom.name": "Zoom gerenderter Vorschauen",
+  "config.renderedPreviewZoom.description": "Zoom für gerenderte Kartenvorschauen. 100 % passt die ganze Karte in die Kachel ein; höhere Werte zeigen einen näheren Ausschnitt um den Ankunftspunkt.",
+  "config.previewZoom.name": "Weltkarten-Vorschau-Zoom",
   "config.previewZoom.description": "Wie stark die Weltkarten-Vorschau herangezoomt ist. 1.0 entspricht dem Maßstab der Kartenansicht im Spiel.",
 
   "config.section.title.prices": "Ticketpreise",

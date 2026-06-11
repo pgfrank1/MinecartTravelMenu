@@ -15,6 +15,18 @@ namespace MinecartTravelMenu
         /// render a one-off snapshot of the actual tilemap instead of a placeholder.</summary>
         public bool LiveMapFallback { get; set; } = true;
 
+        /// <summary>Use live tilemap renders for ALL destinations instead of world-map art
+        /// (actual map layouts rather than stylized art). Off by default: the world-map
+        /// crops are the intended look and cost nothing, while this renders each
+        /// destination's map once per day. World-map art remains the fallback for maps
+        /// that can't be rendered.</summary>
+        public bool RenderedPreviewsOnly { get; set; } = false;
+
+        /// <summary>Zoom for rendered tilemap previews, as a percentage. 100 = the whole
+        /// map letterboxed into the cell; higher values crop closer around the arrival
+        /// spot.</summary>
+        public int RenderedPreviewZoom { get; set; } = 200;
+
         /// <summary>World-map preview zoom. 1.0 = the in-game map screen's own scale.</summary>
         public float PreviewZoom { get; set; } = 1.0f;
 

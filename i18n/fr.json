@@ -11,7 +11,11 @@
   "config.showMapPreviews.description": "Affiche un extrait de la carte du monde sous le nom de chaque destination.",
   "config.liveMapFallback.name": "Rendre les aperçus manquants",
   "config.liveMapFallback.description": "Pour les destinations sans données de carte du monde (certains lieux moddés), rend un petit instantané de la vraie carte au lieu d'un espace réservé.",
-  "config.previewZoom.name": "Zoom de l'aperçu",
+  "config.renderedPreviewsOnly.name": "Aperçus rendus uniquement",
+  "config.renderedPreviewsOnly.description": "Affiche un rendu en direct de la vraie carte de chaque destination au lieu de l'art de la carte du monde. Les rendus sont créés une fois par lieu et par jour puis mis en cache ; l'art de la carte du monde reste le recours pour les cartes impossibles à rendre.",
+  "config.renderedPreviewZoom.name": "Zoom des aperçus rendus",
+  "config.renderedPreviewZoom.description": "Zoom des aperçus rendus. 100 % fait tenir toute la carte dans la case ; des valeurs plus élevées recadrent plus près du point d'arrivée.",
+  "config.previewZoom.name": "Zoom de la carte du monde",
   "config.previewZoom.description": "Niveau de zoom des aperçus de la carte du monde. 1.0 correspond à l'échelle de l'écran de carte du jeu.",
 
   "config.section.title.prices": "Prix des billets",

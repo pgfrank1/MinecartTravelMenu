@@ -11,7 +11,11 @@
   "config.showMapPreviews.description": "在每个目的地名称下方显示一小块世界地图。",
   "config.liveMapFallback.name": "渲染缺失的预览",
   "config.liveMapFallback.description": "对于没有世界地图数据的目的地（部分模组地点），渲染实际地图的小快照来代替占位符。",
-  "config.previewZoom.name": "预览缩放",
+  "config.renderedPreviewsOnly.name": "仅使用渲染预览",
+  "config.renderedPreviewsOnly.description": "以每个目的地实际地图的实时渲染代替世界地图美术图。渲染每个地点每天只生成一次并缓存；无法渲染的地图仍会使用世界地图美术图。",
+  "config.renderedPreviewZoom.name": "渲染预览缩放",
+  "config.renderedPreviewZoom.description": "渲染地图预览的缩放。100% 将整张地图收进格子；数值越高越贴近到达点。",
+  "config.previewZoom.name": "世界地图预览缩放",
   "config.previewZoom.description": "世界地图预览的放大程度。1.0 与游戏内地图界面的比例一致。",
 
   "config.section.title.prices": "车票价格",

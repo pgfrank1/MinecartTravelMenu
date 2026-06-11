@@ -11,7 +11,11 @@
   "config.showMapPreviews.description": "Show a world-map snippet of each destination under its name.",
   "config.liveMapFallback.name": "Render Missing Previews",
   "config.liveMapFallback.description": "For destinations with no world-map data (some modded locations), render a small snapshot of the actual map instead of showing a placeholder.",
-  "config.previewZoom.name": "Preview Zoom",
+  "config.renderedPreviewsOnly.name": "Rendered Previews Only",
+  "config.renderedPreviewsOnly.description": "Show a live render of each destination's actual map instead of the world-map art. Renders are created once per location per day and cached; world-map art remains the fallback for maps that can't be rendered.",
+  "config.renderedPreviewZoom.name": "Rendered Preview Zoom",
+  "config.renderedPreviewZoom.description": "Zoom for rendered map previews. 100% letterboxes the whole map into the cell; higher values crop closer around the arrival spot.",
+  "config.previewZoom.name": "World-Map Preview Zoom",
   "config.previewZoom.description": "How zoomed-in the world-map previews are. 1.0 matches the in-game map screen's own scale.",
 
   "config.section.title.prices": "Ticket Prices",

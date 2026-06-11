@@ -58,6 +58,15 @@ namespace MinecartTravelMenu
                     return new MapPreview();
                 }
 
+                ModConfig config = ModEntry.Instance.Config;
+                if (config.RenderedPreviewsOnly)
+                {
+                    MapPreview? rendered = TryBuildThumbnailPreview(location, destination, "rendered-only mode");
+                    if (rendered != null)
+                        return rendered;
+                    // map couldn't be rendered (e.g. too large) — fall back to world-map art
+                }
+
                 MapAreaPositionWithContext? position = WorldMapManager.GetPositionData(location, destination.TargetTile);
                 if (position.HasValue)
                 {
@@ -66,27 +75,33 @@ namespace MinecartTravelMenu
                         return preview;
                 }
 
-                if (ModEntry.Instance.Config.LiveMapFallback)
+                if (!config.RenderedPreviewsOnly && config.LiveMapFallback)
                 {
-                    Texture2D? thumbnail = MapThumbnailCache.GetOrRender(location);
-                    if (thumbnail != null)
-                    {
-                        var layerSize = location.Map.Layers[0].LayerSize;
-                        var ratio = new Vector2(
-                            (destination.TargetTile.X + 0.5f) / Math.Max(1, layerSize.Width),
-                            (destination.TargetTile.Y + 0.5f) / Math.Max(1, layerSize.Height));
-                        ModEntry.DiagVerbose($"Preview '{destination.Id}': no world-map data; using live tilemap snapshot of '{location.NameOrUniqueName}'.");
-                        return new MapPreview(thumbnail, ratio);
-                    }
+                    MapPreview? rendered = TryBuildThumbnailPreview(location, destination, "no world-map data");
+                    if (rendered != null)
+                        return rendered;
                 }
 
-                ModEntry.Diag($"Preview '{destination.Id}': no world-map data and no tilemap snapshot; using placeholder.");
+                ModEntry.Diag($"Preview '{destination.Id}': no usable world-map data or tilemap snapshot; using placeholder.");
             }
             catch (Exception ex)
             {
                 ModEntry.Diag($"Failed to build map preview for destination '{destination.Id}': {ex}");
             }
             return new MapPreview();
+        }
+
+        private static MapPreview? TryBuildThumbnailPreview(GameLocation location, MinecartDestinationData destination, string reason)
+        {
+            Texture2D? thumbnail = MapThumbnailCache.GetOrRender(location);
+            if (thumbnail == null)
+                return null;
+            var layerSize = location.Map.Layers[0].LayerSize;
+            var ratio = new Vector2(
+                (destination.TargetTile.X + 0.5f) / Math.Max(1, layerSize.Width),
+                (destination.TargetTile.Y + 0.5f) / Math.Max(1, layerSize.Height));
+            ModEntry.DiagVerbose($"Preview '{destination.Id}': {reason}; using live tilemap snapshot of '{location.NameOrUniqueName}'.");
+            return new MapPreview(thumbnail, ratio);
         }
 
         private static MapPreview? BuildWorldMapPreview(MapAreaPositionWithContext position, MinecartDestinationData destination)
@@ -201,13 +216,28 @@ namespace MinecartTravelMenu
                 return;
             }
 
-            float scale = Math.Min(target.Width / (float)thumbnail.Width, target.Height / (float)thumbnail.Height);
-            int w = Math.Max(1, (int)(thumbnail.Width * scale));
-            int h = Math.Max(1, (int)(thumbnail.Height * scale));
-            var dst = new Rectangle(target.X + (target.Width - w) / 2, target.Y + (target.Height - h) / 2, w, h);
-            b.Draw(thumbnail, dst, null, Color.White * alpha);
+            // 100% letterboxes the whole map into the cell; higher percentages crop a
+            // window centered on the arrival spot at fit-scale * zoom
+            float zoom = Math.Clamp(ModEntry.Instance.Config.RenderedPreviewZoom, 100, 600) / 100f;
+            float fitScale = Math.Min(target.Width / (float)thumbnail.Width, target.Height / (float)thumbnail.Height);
+            float scale = fitScale * zoom;
 
-            var marker = new Vector2(dst.X + markerRatio.X * w, dst.Y + markerRatio.Y * h);
+            int viewW = Math.Min(thumbnail.Width, (int)Math.Ceiling(target.Width / scale));
+            int viewH = Math.Min(thumbnail.Height, (int)Math.Ceiling(target.Height / scale));
+            int viewX = (int)(markerRatio.X * thumbnail.Width) - viewW / 2;
+            int viewY = (int)(markerRatio.Y * thumbnail.Height) - viewH / 2;
+            viewX = Math.Clamp(viewX, 0, Math.Max(0, thumbnail.Width - viewW));
+            viewY = Math.Clamp(viewY, 0, Math.Max(0, thumbnail.Height - viewH));
+            var src = new Rectangle(viewX, viewY, viewW, viewH);
+
+            int w = Math.Min(target.Width, Math.Max(1, (int)(viewW * scale)));
+            int h = Math.Min(target.Height, Math.Max(1, (int)(viewH * scale)));
+            var dst = new Rectangle(target.X + (target.Width - w) / 2, target.Y + (target.Height - h) / 2, w, h);
+            b.Draw(thumbnail, dst, src, Color.White * alpha);
+
+            var marker = new Vector2(
+                dst.X + (markerRatio.X * thumbnail.Width - src.X) * scale,
+                dst.Y + (markerRatio.Y * thumbnail.Height - src.Y) * scale);
             DrawMarker(b, ClampInto(marker, target, 10), alpha);
         }
 

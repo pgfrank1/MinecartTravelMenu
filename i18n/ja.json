@@ -11,7 +11,11 @@
   "config.showMapPreviews.description": "各行き先名の下にワールドマップの切り抜きを表示します。",
   "config.liveMapFallback.name": "欠けたプレビューを描画",
   "config.liveMapFallback.description": "ワールドマップのデータがない行き先（一部のModロケーション）では、プレースホルダーの代わりに実際のマップの小さなスナップショットを描画します。",
-  "config.previewZoom.name": "プレビューのズーム",
+  "config.renderedPreviewsOnly.name": "レンダリングプレビューのみ",
+  "config.renderedPreviewsOnly.description": "ワールドマップのアートの代わりに、各行き先の実際のマップをライブレンダリングで表示します。レンダリングは場所ごとに1日1回作成されてキャッシュされ、レンダリングできないマップにはワールドマップのアートが引き続き使われます。",
+  "config.renderedPreviewZoom.name": "レンダリングのズーム",
+  "config.renderedPreviewZoom.description": "レンダリングされたマッププレビューの拡大率。100%はマップ全体をセルに収め、値を上げると到着地点の周辺に寄ります。",
+  "config.previewZoom.name": "ワールドマップのズーム",
   "config.previewZoom.description": "ワールドマップのプレビューの拡大率。1.0はゲーム内マップ画面と同じ縮尺です。",
 
   "config.section.title.prices": "切符の料金",

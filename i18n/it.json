@@ -11,7 +11,11 @@
   "config.showMapPreviews.description": "Mostra un ritaglio della mappa del mondo sotto il nome di ogni destinazione.",
   "config.liveMapFallback.name": "Renderizza anteprime mancanti",
   "config.liveMapFallback.description": "Per le destinazioni senza dati della mappa del mondo (alcuni luoghi moddati), renderizza una piccola istantanea della mappa reale invece di un segnaposto.",
-  "config.previewZoom.name": "Zoom anteprima",
+  "config.renderedPreviewsOnly.name": "Solo anteprime renderizzate",
+  "config.renderedPreviewsOnly.description": "Mostra un rendering dal vivo della mappa reale di ogni destinazione invece dell'arte della mappa del mondo. I rendering vengono creati una volta per luogo al giorno e messi in cache; l'arte della mappa del mondo resta il ripiego per le mappe non renderizzabili.",
+  "config.renderedPreviewZoom.name": "Zoom anteprime renderizzate",
+  "config.renderedPreviewZoom.description": "Zoom delle anteprime renderizzate. 100% adatta l'intera mappa alla cella; valori più alti ritagliano più vicino al punto di arrivo.",
+  "config.previewZoom.name": "Zoom mappa del mondo",
   "config.previewZoom.description": "Quanto sono ingrandite le anteprime della mappa del mondo. 1.0 corrisponde alla scala della schermata mappa del gioco.",
 
   "config.section.title.prices": "Prezzi dei biglietti",

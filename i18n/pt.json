@@ -11,7 +11,11 @@
   "config.showMapPreviews.description": "Mostra um recorte do mapa-múndi abaixo do nome de cada destino.",
   "config.liveMapFallback.name": "Renderizar prévias ausentes",
   "config.liveMapFallback.description": "Para destinos sem dados do mapa-múndi (alguns locais de mods), renderiza um pequeno instantâneo do mapa real em vez de um espaço reservado.",
-  "config.previewZoom.name": "Zoom da prévia",
+  "config.renderedPreviewsOnly.name": "Apenas prévias renderizadas",
+  "config.renderedPreviewsOnly.description": "Mostra uma renderização ao vivo do mapa real de cada destino em vez da arte do mapa-múndi. As renderizações são criadas uma vez por local por dia e ficam em cache; a arte do mapa-múndi continua sendo o recurso para mapas que não podem ser renderizados.",
+  "config.renderedPreviewZoom.name": "Zoom das prévias renderizadas",
+  "config.renderedPreviewZoom.description": "Zoom das prévias renderizadas. 100% encaixa o mapa inteiro na célula; valores maiores recortam mais perto do ponto de chegada.",
+  "config.previewZoom.name": "Zoom do mapa-múndi",
   "config.previewZoom.description": "Quão ampliadas são as prévias do mapa-múndi. 1.0 corresponde à escala da tela de mapa do jogo.",
 
   "config.section.title.prices": "Preços das passagens",

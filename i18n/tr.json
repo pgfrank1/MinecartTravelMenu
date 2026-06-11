@@ -11,7 +11,11 @@
   "config.showMapPreviews.description": "Her hedefin adının altında dünya haritasından bir kesit gösterir.",
   "config.liveMapFallback.name": "Eksik Önizlemeleri Oluştur",
   "config.liveMapFallback.description": "Dünya haritası verisi olmayan hedefler için (bazı mod konumları) yer tutucu yerine gerçek haritanın küçük bir görüntüsünü oluşturur.",
-  "config.previewZoom.name": "Önizleme Yakınlaştırması",
+  "config.renderedPreviewsOnly.name": "Yalnızca Oluşturulan Önizlemeler",
+  "config.renderedPreviewsOnly.description": "Dünya haritası görseli yerine her hedefin gerçek haritasının canlı görüntüsünü gösterir. Görüntüler her konum için günde bir kez oluşturulur ve önbelleğe alınır; oluşturulamayan haritalar için dünya haritası görseli kullanılmaya devam eder.",
+  "config.renderedPreviewZoom.name": "Oluşturulan Önizleme Yakınlaştırması",
+  "config.renderedPreviewZoom.description": "Oluşturulan harita önizlemelerinin yakınlaştırması. %100 tüm haritayı hücreye sığdırır; daha yüksek değerler varış noktasına yaklaşır.",
+  "config.previewZoom.name": "Dünya Haritası Yakınlaştırması",
   "config.previewZoom.description": "Dünya haritası önizlemelerinin yakınlaştırma düzeyi. 1.0, oyundaki harita ekranının ölçeğiyle aynıdır.",
 
   "config.section.title.prices": "Bilet Fiyatları",
