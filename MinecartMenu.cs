@@ -57,8 +57,8 @@ namespace MinecartTravelMenu
         }
 
         /// <summary>Open the grid menu if this network would show a destination list in
-        /// vanilla. Returns false (caller should run vanilla) for every edge case — mounted
-        /// player, unknown network, locked network, no valid destinations — so vanilla's own
+        /// vanilla. Returns false (caller should run vanilla) for every edge case (mounted
+        /// player, unknown network, locked network, no valid destinations) so vanilla's own
         /// warnings and messages stay intact.</summary>
         public static bool TryOpen(GameLocation location, string networkId, string? excludeDestinationId)
         {
@@ -321,7 +321,7 @@ namespace MinecartTravelMenu
         public override void receiveKeyPress(Keys key)
         {
             // in snappy gamepad mode the dpad/stick arrive as arrow keys for cursor
-            // navigation — don't hijack those; bumpers handle paging there instead
+            // navigation, so don't hijack those; bumpers handle paging there instead
             if (Game1.options.snappyMenus && Game1.options.gamepadControls)
             {
                 base.receiveKeyPress(key);
@@ -424,7 +424,7 @@ namespace MinecartTravelMenu
             string priceText = Utility.getNumberWithCommas(price);
             string? rawMessage = destination.BuyTicketMessage ?? net.BuyTicketMessage;
             // (vanilla formats net.BuyTicketMessage even when the destination override was
-            // picked — an upstream slip; we format the message we actually display)
+            // picked, an upstream slip; we format the message we actually display)
             string question = rawMessage != null
                 ? string.Format(TokenParser.ParseText(rawMessage), priceText)
                 : Game1.content.LoadString("Strings\\Locations:BuyTicket", priceText);

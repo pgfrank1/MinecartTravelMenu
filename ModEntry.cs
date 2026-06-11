@@ -34,7 +34,7 @@ namespace MinecartTravelMenu
             helper.Events.GameLoop.GameLaunched += OnGameLaunched;
 
             // Tilemap thumbnails can go stale when the world changes (season art,
-            // construction, save switch) — cheap to rebuild, so clear aggressively.
+            // construction, save switch). They're cheap to rebuild, so clear aggressively.
             helper.Events.GameLoop.DayEnding += (_, _) => MapThumbnailCache.Clear();
             helper.Events.GameLoop.ReturnedToTitle += (_, _) => MapThumbnailCache.Clear();
 
@@ -54,13 +54,13 @@ namespace MinecartTravelMenu
         }
 
         /// <summary>Console command: benchmark the tilemap snapshot renderer over every
-        /// minecart destination in Data/Minecarts (all networks, conditions ignored —
+        /// minecart destination in Data/Minecarts (all networks, conditions ignored;
         /// rendering only needs the location to exist).</summary>
         private void BenchCommand(string name, string[] args)
         {
             if (!Context.IsWorldReady)
             {
-                Monitor.Log("Load a save first — locations don't exist on the title screen.", LogLevel.Info);
+                Monitor.Log("Load a save first: locations don't exist on the title screen.", LogLevel.Info);
                 return;
             }
             int repeats = args.Length > 0 && int.TryParse(args[0], out int parsed) ? Math.Clamp(parsed, 1, 10) : 1;

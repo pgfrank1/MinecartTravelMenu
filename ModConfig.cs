@@ -29,7 +29,7 @@ namespace MinecartTravelMenu
 
         /// <summary>Tint rendered previews of outdoor maps with the game's current
         /// outdoor light, so night/dusk/rain trips look the part. Applied while drawing
-        /// the cached snapshot — costs nothing and needs no re-render.</summary>
+        /// the cached snapshot, so it costs nothing and needs no re-render.</summary>
         public bool TimeOfDayTint { get; set; } = true;
 
         /// <summary>World-map preview zoom. 1.0 = the in-game map screen's own scale.</summary>

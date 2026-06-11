@@ -6,7 +6,7 @@ using xTile.Layers;
 namespace MinecartTravelMenu
 {
     /// <summary>Renders a location's tilemap to a small cached texture, for destinations
-    /// that have no Data/WorldMap entry. Tiles only — buildings, trees and objects aren't
+    /// that have no Data/WorldMap entry. Tiles only: buildings, trees and objects aren't
     /// map tiles, so the snapshot shows the bare terrain layout.</summary>
     internal static class MapThumbnailCache
     {

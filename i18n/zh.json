@@ -16,7 +16,7 @@
   "config.renderedPreviewZoom.name": "渲染预览缩放",
   "config.renderedPreviewZoom.description": "渲染地图预览的缩放。100% 将整张地图收进格子；数值越高越贴近到达点。",
   "config.timeOfDayTint.name": "时段色调",
-  "config.timeOfDayTint.description": "用当前室外光线为室外地图的渲染预览着色，夜晚、黄昏和雨天出行看起来更应景。在绘制缓存快照时应用——没有任何开销，也不会重新渲染。",
+  "config.timeOfDayTint.description": "用当前室外光线为室外地图的渲染预览着色，夜晚、黄昏和雨天出行看起来更应景。在绘制缓存快照时应用，没有任何开销，也不会重新渲染。",
   "config.previewZoom.name": "世界地图预览缩放",
   "config.previewZoom.description": "世界地图预览的放大程度。1.0 与游戏内地图界面的比例一致。",
 

@@ -16,7 +16,7 @@
   "config.renderedPreviewZoom.name": "Zoom das prévias renderizadas",
   "config.renderedPreviewZoom.description": "Zoom das prévias renderizadas. 100% encaixa o mapa inteiro na célula; valores maiores recortam mais perto do ponto de chegada.",
   "config.timeOfDayTint.name": "Tonalidade da hora do dia",
-  "config.timeOfDayTint.description": "Aplica a luz externa atual às prévias renderizadas de mapas externos, para que viagens à noite, ao entardecer ou na chuva pareçam adequadas. Aplicada ao desenhar o instantâneo em cache — não custa nada e nunca renderiza de novo.",
+  "config.timeOfDayTint.description": "Aplica a luz externa atual às prévias renderizadas de mapas externos, para que viagens à noite, ao entardecer ou na chuva pareçam adequadas. Aplicada ao desenhar o instantâneo em cache; não custa nada e nunca renderiza de novo.",
   "config.previewZoom.name": "Zoom do mapa-múndi",
   "config.previewZoom.description": "Quão ampliadas são as prévias do mapa-múndi. 1.0 corresponde à escala da tela de mapa do jogo.",
 

@@ -16,7 +16,7 @@
   "config.renderedPreviewZoom.name": "Zoom gerenderter Vorschauen",
   "config.renderedPreviewZoom.description": "Zoom für gerenderte Kartenvorschauen. 100 % passt die ganze Karte in die Kachel ein; höhere Werte zeigen einen näheren Ausschnitt um den Ankunftspunkt.",
   "config.timeOfDayTint.name": "Tageszeit-Tönung",
-  "config.timeOfDayTint.description": "Tönt gerenderte Vorschauen von Außenkarten mit dem aktuellen Außenlicht, sodass Fahrten bei Nacht, Dämmerung und Regen entsprechend aussehen. Wird beim Zeichnen des zwischengespeicherten Schnappschusses angewendet — kostet nichts und rendert nie neu.",
+  "config.timeOfDayTint.description": "Tönt gerenderte Vorschauen von Außenkarten mit dem aktuellen Außenlicht, sodass Fahrten bei Nacht, Dämmerung und Regen entsprechend aussehen. Wird beim Zeichnen des zwischengespeicherten Schnappschusses angewendet, kostet also nichts und rendert nie neu.",
   "config.previewZoom.name": "Weltkarten-Vorschau-Zoom",
   "config.previewZoom.description": "Wie stark die Weltkarten-Vorschau herangezoomt ist. 1.0 entspricht dem Maßstab der Kartenansicht im Spiel.",
 

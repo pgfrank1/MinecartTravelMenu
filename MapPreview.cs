@@ -69,7 +69,7 @@ namespace MinecartTravelMenu
                     MapPreview? rendered = TryBuildThumbnailPreview(location, destination, "rendered-only mode");
                     if (rendered != null)
                         return rendered;
-                    // map couldn't be rendered (e.g. too large) — fall back to world-map art
+                    // map couldn't be rendered (e.g. too large), so fall back to world-map art
                 }
 
                 MapAreaPositionWithContext? position = WorldMapManager.GetPositionData(location, destination.TargetTile);
