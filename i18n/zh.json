@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "以每个目的地实际地图的实时渲染代替世界地图美术图。渲染每个地点每天只生成一次并缓存；无法渲染的地图仍会使用世界地图美术图。",
   "config.renderedPreviewZoom.name": "渲染预览缩放",
   "config.renderedPreviewZoom.description": "渲染地图预览的缩放。100% 将整张地图收进格子；数值越高越贴近到达点。",
+  "config.showRegionSubtitles.name": "区域名称",
+  "config.showRegionSubtitles.description": "在每个预览顶部以细条显示该区域在世界地图上的名称。当区域没有名称或与目的地标题相同时会自动隐藏。",
   "config.timeOfDayTint.name": "时段色调",
   "config.timeOfDayTint.description": "用当前室外光线为室外地图的渲染预览着色，夜晚、黄昏和雨天出行看起来更应景。在绘制缓存快照时应用，没有任何开销，也不会重新渲染。",
   "config.previewZoom.name": "世界地图预览缩放",

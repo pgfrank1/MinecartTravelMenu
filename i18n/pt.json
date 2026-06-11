@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "Mostra uma renderização ao vivo do mapa real de cada destino em vez da arte do mapa-múndi. As renderizações são criadas uma vez por local por dia e ficam em cache; a arte do mapa-múndi continua sendo o recurso para mapas que não podem ser renderizados.",
   "config.renderedPreviewZoom.name": "Zoom das prévias renderizadas",
   "config.renderedPreviewZoom.description": "Zoom das prévias renderizadas. 100% encaixa o mapa inteiro na célula; valores maiores recortam mais perto do ponto de chegada.",
+  "config.showRegionSubtitles.name": "Legendas de região",
+  "config.showRegionSubtitles.description": "Mostra o nome da área no mapa-múndi como uma faixa pequena sobre cada prévia. Oculta automaticamente quando a área não tem nome ou ele coincide com o título do destino.",
   "config.timeOfDayTint.name": "Tonalidade da hora do dia",
   "config.timeOfDayTint.description": "Aplica a luz externa atual às prévias renderizadas de mapas externos, para que viagens à noite, ao entardecer ou na chuva pareçam adequadas. Aplicada ao desenhar o instantâneo em cache; não custa nada e nunca renderiza de novo.",
   "config.previewZoom.name": "Zoom do mapa-múndi",

@@ -480,6 +480,8 @@ namespace MinecartTravelMenu
                 {
                     var previewRect = new Rectangle(cell.bounds.X + 12, cell.bounds.Y + 8 + labelHeight, cell.bounds.Width - 24, previewHeight);
                     entry.Preview.Draw(b, previewRect, alpha);
+                    if (config.ShowRegionSubtitles && !string.IsNullOrEmpty(entry.Preview.Subtitle))
+                        DrawSubtitle(b, entry.Preview.Subtitle, previewRect, alpha);
                     if (config.ShowPrices && entry.Data.Price > 0)
                         DrawPrice(b, entry, previewRect, unaffordable, overlay: true);
                 }
@@ -505,6 +507,25 @@ namespace MinecartTravelMenu
             if (!string.IsNullOrEmpty(hoverText))
                 IClickableMenu.drawHoverText(b, hoverText, Game1.smallFont);
             drawMouse(b);
+        }
+
+        /// <summary>Area label strip across the top of the preview (e.g. the world-map
+        /// region name), mirroring the price strip at the bottom.</summary>
+        private static void DrawSubtitle(SpriteBatch b, string subtitle, Rectangle area, float alpha)
+        {
+            const float scale = 0.8f;
+            string text = subtitle;
+            int maxWidth = area.Width - 16;
+            while (text.Length > 1 && Game1.smallFont.MeasureString(text + "...").X * scale > maxWidth)
+                text = text[..^1];
+            if (text.Length < subtitle.Length)
+                text += "...";
+            Vector2 size = Game1.smallFont.MeasureString(text) * scale;
+            var strip = new Rectangle(area.X, area.Y, area.Width, (int)size.Y + 6);
+            b.Draw(Game1.staminaRect, strip, Color.Black * (0.35f * alpha));
+            Utility.drawTextWithShadow(b, text, Game1.smallFont,
+                new Vector2(area.X + (area.Width - size.X) / 2f, strip.Y + 3),
+                new Color(255, 235, 190) * alpha, scale);
         }
 
         private static void DrawPrice(SpriteBatch b, Entry entry, Rectangle area, bool unaffordable, bool overlay)

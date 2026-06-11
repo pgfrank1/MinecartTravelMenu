@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.GameData.Minecarts;
+using StardewValley.TokenizableStrings;
 using StardewValley.WorldMaps;
 
 namespace MinecartTravelMenu
@@ -27,12 +28,21 @@ namespace MinecartTravelMenu
         private readonly Vector2 markerRatio; // destination tile as a 0..1 ratio of the map
         private readonly bool outdoorMap;     // outdoor maps get the time-of-day tint
 
+        // Placeholder mode: no art available, so the body shows the location's name.
+        private readonly string? placeholderText;
+
         internal bool IsWorldMap => kind == Kind.WorldMap;
         internal bool IsThumbnail => kind == Kind.Thumbnail;
 
-        private MapPreview()
+        /// <summary>Optional area label drawn over the preview (the world-map scroll text,
+        /// or the location's display name for rendered snapshots). Null when it would just
+        /// repeat the destination's own title.</summary>
+        public string? Subtitle { get; private set; }
+
+        private MapPreview(string? placeholderText = null)
         {
             kind = Kind.Placeholder;
+            this.placeholderText = placeholderText;
         }
 
         private MapPreview(List<MapAreaTexture> layers, Rectangle regionBounds, Vector2 markerMapPx)
@@ -60,7 +70,7 @@ namespace MinecartTravelMenu
                 if (location == null)
                 {
                     ModEntry.Diag($"Preview '{destination.Id}': target location '{destination.TargetLocation}' not found; using placeholder.");
-                    return new MapPreview();
+                    return new MapPreview(destination.TargetLocation);
                 }
 
                 ModConfig config = ModEntry.Instance.Config;
@@ -88,12 +98,38 @@ namespace MinecartTravelMenu
                 }
 
                 ModEntry.Diag($"Preview '{destination.Id}': no usable world-map data or tilemap snapshot; using placeholder.");
+                return new MapPreview(GetLocationDisplayName(location) ?? destination.TargetLocation);
             }
             catch (Exception ex)
             {
                 ModEntry.Diag($"Failed to build map preview for destination '{destination.Id}': {ex}");
             }
-            return new MapPreview();
+            return new MapPreview(destination.TargetLocation);
+        }
+
+        /// <summary>The location's translated display name, or null if it has none.</summary>
+        private static string? GetLocationDisplayName(GameLocation location)
+        {
+            try
+            {
+                string name = location.DisplayName;
+                return string.IsNullOrWhiteSpace(name) ? null : name;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>Trim a subtitle and drop it entirely when it would just repeat the
+        /// destination card's own title.</summary>
+        private static string? NormalizeSubtitle(string? subtitle, MinecartDestinationData destination)
+        {
+            if (string.IsNullOrWhiteSpace(subtitle))
+                return null;
+            string cardLabel = TokenParser.ParseText(destination.DisplayName) ?? destination.TargetLocation;
+            subtitle = subtitle.Trim();
+            return string.Equals(subtitle, cardLabel.Trim(), StringComparison.OrdinalIgnoreCase) ? null : subtitle;
         }
 
         private static MapPreview? TryBuildThumbnailPreview(GameLocation location, MinecartDestinationData destination, string reason)
@@ -106,7 +142,10 @@ namespace MinecartTravelMenu
                 (destination.TargetTile.X + 0.5f) / Math.Max(1, layerSize.Width),
                 (destination.TargetTile.Y + 0.5f) / Math.Max(1, layerSize.Height));
             ModEntry.DiagVerbose($"Preview '{destination.Id}': {reason}; using live tilemap snapshot of '{location.NameOrUniqueName}'.");
-            return new MapPreview(thumbnail, ratio, location.IsOutdoors);
+            return new MapPreview(thumbnail, ratio, location.IsOutdoors)
+            {
+                Subtitle = NormalizeSubtitle(GetLocationDisplayName(location), destination)
+            };
         }
 
         private static MapPreview? BuildWorldMapPreview(MapAreaPositionWithContext position, MinecartDestinationData destination)
@@ -139,7 +178,10 @@ namespace MinecartTravelMenu
 
             Vector2 marker = position.GetMapPixelPosition();
             ModEntry.DiagVerbose($"Preview '{destination.Id}': world map region '{region.Id}', marker at {marker}.");
-            return new MapPreview(layers, bounds, marker);
+            return new MapPreview(layers, bounds, marker)
+            {
+                Subtitle = NormalizeSubtitle(position.GetScrollText(), destination)
+            };
         }
 
         public void Draw(SpriteBatch b, Rectangle target, float alpha)
@@ -265,13 +307,23 @@ namespace MinecartTravelMenu
             return new Color(Channel(darkness.R), Channel(darkness.G), Channel(darkness.B));
         }
 
-        private static void DrawPlaceholder(SpriteBatch b, Rectangle target, float alpha)
+        private void DrawPlaceholder(SpriteBatch b, Rectangle target, float alpha)
         {
-            const string text = "?";
-            Vector2 size = Game1.dialogueFont.MeasureString(text);
-            b.DrawString(Game1.dialogueFont, text,
+            string text = string.IsNullOrWhiteSpace(placeholderText)
+                ? "?"
+                : Game1.parseText(placeholderText, Game1.smallFont, Math.Max(32, target.Width - 16));
+            Vector2 size = Game1.smallFont.MeasureString(text);
+            if (text == "?" || size.Y > target.Height - 8)
+            {
+                Vector2 markSize = Game1.dialogueFont.MeasureString("?");
+                b.DrawString(Game1.dialogueFont, "?",
+                    new Vector2(target.X + (target.Width - markSize.X) / 2f, target.Y + (target.Height - markSize.Y) / 2f),
+                    Color.Wheat * (0.75f * alpha));
+                return;
+            }
+            Utility.drawTextWithShadow(b, text, Game1.smallFont,
                 new Vector2(target.X + (target.Width - size.X) / 2f, target.Y + (target.Height - size.Y) / 2f),
-                Color.Wheat * (0.75f * alpha));
+                Color.Wheat * (0.9f * alpha));
         }
 
         /// <summary>The vanilla bouncing pointer arrow (same sprite the game uses for quest

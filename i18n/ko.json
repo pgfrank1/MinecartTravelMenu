@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "세계 지도 아트 대신 각 목적지의 실제 맵을 라이브 렌더링으로 표시합니다. 렌더링은 장소마다 하루에 한 번 생성되어 캐시되며, 렌더링할 수 없는 맵에는 세계 지도 아트가 계속 사용됩니다.",
   "config.renderedPreviewZoom.name": "렌더링 미리보기 확대",
   "config.renderedPreviewZoom.description": "렌더링된 지도 미리보기의 확대 정도. 100%는 맵 전체를 칸에 맞추고, 값이 높을수록 도착 지점 주변을 가까이 보여줍니다.",
+  "config.showRegionSubtitles.name": "지역 이름 표시",
+  "config.showRegionSubtitles.description": "세계 지도의 지역 이름을 각 미리보기 위에 가는 띠로 표시합니다. 지역에 이름이 없거나 목적지 제목과 같으면 자동으로 숨겨집니다.",
   "config.timeOfDayTint.name": "시간대 색조",
   "config.timeOfDayTint.description": "야외 맵의 렌더링 미리보기에 현재 야외 조명을 입혀 밤·황혼·비 오는 날의 이동이 그에 맞게 보이게 합니다. 캐시된 스냅샷을 그릴 때 적용되므로 부담이 없고 다시 렌더링하지 않습니다.",
   "config.previewZoom.name": "세계 지도 미리보기 확대",

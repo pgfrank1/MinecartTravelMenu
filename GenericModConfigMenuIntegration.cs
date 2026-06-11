@@ -25,6 +25,7 @@ namespace MinecartTravelMenu
                     config.RenderedPreviewsOnly = false;
                     config.RenderedPreviewZoom = 200;
                     config.TimeOfDayTint = true;
+                    config.ShowRegionSubtitles = true;
                     config.PreviewZoom = 1.0f;
                     config.ShowPrices = true;
                     config.DimUnaffordable = true;
@@ -102,6 +103,14 @@ namespace MinecartTravelMenu
                 setValue: v => config.TimeOfDayTint = v,
                 name: () => ModEntry.T("config.timeOfDayTint.name"),
                 tooltip: () => ModEntry.T("config.timeOfDayTint.description")
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.ShowRegionSubtitles,
+                setValue: v => config.ShowRegionSubtitles = v,
+                name: () => ModEntry.T("config.showRegionSubtitles.name"),
+                tooltip: () => ModEntry.T("config.showRegionSubtitles.description")
             );
 
             api.AddNumberOption(

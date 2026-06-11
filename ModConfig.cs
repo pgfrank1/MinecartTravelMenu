@@ -32,6 +32,11 @@ namespace MinecartTravelMenu
         /// the cached snapshot, so it costs nothing and needs no re-render.</summary>
         public bool TimeOfDayTint { get; set; } = true;
 
+        /// <summary>Show the area's world-map name as a small strip over each preview.
+        /// Hidden automatically when the area has no label or it matches the
+        /// destination's own title.</summary>
+        public bool ShowRegionSubtitles { get; set; } = true;
+
         /// <summary>World-map preview zoom. 1.0 = the in-game map screen's own scale.</summary>
         public float PreviewZoom { get; set; } = 1.0f;
 

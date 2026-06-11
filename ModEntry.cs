@@ -42,6 +42,11 @@ namespace MinecartTravelMenu
             Patches.ApplyAll(harmony);
 
             helper.ConsoleCommands.Add(
+                name: "mtm_open",
+                documentation:
+                "Minecart Travel Menu: open the travel menu from anywhere, for testing layouts and previews without walking to a minecart. Usage: mtm_open [networkId=Default] [excludeDestinationId]",
+                callback: OpenCommand);
+            helper.ConsoleCommands.Add(
                 name: "mtm_bench",
                 documentation:
                 "Minecart Travel Menu: clear the snapshot cache, render every minecart destination's map, and report per-map time and memory. Timings include any layer-drawing mods' overhead, so results reflect the real modded install. Run on any machine to compare hardware. Usage: mtm_bench [repeats=1]",
@@ -51,6 +56,20 @@ namespace MinecartTravelMenu
         private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
         {
             GenericModConfigMenuIntegration.Register(this, Config, () => Helper.WriteConfig(Config));
+        }
+
+        /// <summary>Console command: open the travel menu from anywhere (testing aid).</summary>
+        private void OpenCommand(string name, string[] args)
+        {
+            if (!Context.IsWorldReady)
+            {
+                Monitor.Log("Load a save first: locations don't exist on the title screen.", LogLevel.Info);
+                return;
+            }
+            string networkId = args.Length > 0 ? args[0] : "Default";
+            string? excludeDestinationId = args.Length > 1 ? args[1] : null;
+            if (!MinecartMenu.TryOpen(Game1.currentLocation, networkId, excludeDestinationId))
+                Monitor.Log($"Couldn't open the grid menu for network '{networkId}': it may be unknown, locked, empty, or the grid menu is disabled in config.", LogLevel.Info);
         }
 
         /// <summary>Console command: benchmark the tilemap snapshot renderer over every
