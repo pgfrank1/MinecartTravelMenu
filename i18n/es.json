@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "Muestra un renderizado en vivo del mapa real de cada destino en lugar del arte del mapa del mundo. Los renderizados se crean una vez por ubicación y día y se guardan en caché; el arte del mapa del mundo sigue siendo el respaldo para mapas que no se pueden renderizar.",
   "config.renderedPreviewZoom.name": "Zoom de vistas renderizadas",
   "config.renderedPreviewZoom.description": "Zoom de las vistas previas renderizadas. 100% encaja todo el mapa en la celda; valores mayores recortan más cerca del punto de llegada.",
+  "config.timeOfDayTint.name": "Tinte según la hora",
+  "config.timeOfDayTint.description": "Tiñe las vistas renderizadas de mapas exteriores con la luz exterior actual, para que los viajes de noche, al atardecer o con lluvia se vean acordes. Se aplica al dibujar la captura en caché: no cuesta nada y nunca vuelve a renderizar.",
   "config.previewZoom.name": "Zoom del mapa del mundo",
   "config.previewZoom.description": "Cuánto se acercan las vistas previas del mapa del mundo. 1.0 coincide con la escala de la pantalla de mapa del juego.",
 

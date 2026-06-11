@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "Affiche un rendu en direct de la vraie carte de chaque destination au lieu de l'art de la carte du monde. Les rendus sont créés une fois par lieu et par jour puis mis en cache ; l'art de la carte du monde reste le recours pour les cartes impossibles à rendre.",
   "config.renderedPreviewZoom.name": "Zoom des aperçus rendus",
   "config.renderedPreviewZoom.description": "Zoom des aperçus rendus. 100 % fait tenir toute la carte dans la case ; des valeurs plus élevées recadrent plus près du point d'arrivée.",
+  "config.timeOfDayTint.name": "Teinte selon l'heure",
+  "config.timeOfDayTint.description": "Teinte les aperçus rendus des cartes extérieures avec la lumière extérieure actuelle, pour que les trajets de nuit, au crépuscule ou sous la pluie aient l'air conformes. Appliquée au dessin de l'instantané en cache — ne coûte rien et ne refait jamais le rendu.",
   "config.previewZoom.name": "Zoom de la carte du monde",
   "config.previewZoom.description": "Niveau de zoom des aperçus de la carte du monde. 1.0 correspond à l'échelle de l'écran de carte du jeu.",
 

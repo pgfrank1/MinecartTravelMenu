@@ -42,6 +42,7 @@ namespace MinecartTravelMenu
                 return null;
             }
 
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             GraphicsDevice device = Game1.graphics.GraphicsDevice;
             RenderTargetBinding[] previousTargets = device.GetRenderTargets();
             RenderTarget2D? full = null;
@@ -101,14 +102,35 @@ namespace MinecartTravelMenu
                 device.SetRenderTargets(previousTargets);
             }
 
+            RenderTarget2D result;
             if (thumb != null)
             {
                 full.Dispose();
-                Cache[key] = thumb;
-                return thumb;
+                result = thumb;
             }
-            Cache[key] = full;
-            return full;
+            else
+            {
+                result = full;
+            }
+            Cache[key] = result;
+            stopwatch.Stop();
+            ModEntry.Diag($"Rendered tilemap snapshot for '{location.NameOrUniqueName}': {srcW / 16}x{srcH / 16} tiles -> {result.Width}x{result.Height}px (~{(long)result.Width * result.Height * 4 / 1024} KB) in {stopwatch.ElapsedMilliseconds} ms.");
+            return result;
+        }
+
+        /// <summary>Current cache footprint: entry count and approximate texture bytes (RGBA).</summary>
+        public static (int Count, long Bytes) GetCacheStats()
+        {
+            int count = 0;
+            long bytes = 0;
+            foreach (RenderTarget2D target in Cache.Values)
+            {
+                if (target.IsDisposed)
+                    continue;
+                count++;
+                bytes += (long)target.Width * target.Height * 4;
+            }
+            return (count, bytes);
         }
 
         /// <summary>The location's layers in the game's own draw order. Prefers the sorted

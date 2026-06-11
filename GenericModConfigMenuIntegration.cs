@@ -24,6 +24,7 @@ namespace MinecartTravelMenu
                     config.LiveMapFallback = true;
                     config.RenderedPreviewsOnly = false;
                     config.RenderedPreviewZoom = 200;
+                    config.TimeOfDayTint = true;
                     config.PreviewZoom = 1.0f;
                     config.ShowPrices = true;
                     config.DimUnaffordable = true;
@@ -93,6 +94,14 @@ namespace MinecartTravelMenu
                 max: 600,
                 interval: 25,
                 formatValue: v => v + "%"
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.TimeOfDayTint,
+                setValue: v => config.TimeOfDayTint = v,
+                name: () => ModEntry.T("config.timeOfDayTint.name"),
+                tooltip: () => ModEntry.T("config.timeOfDayTint.description")
             );
 
             api.AddNumberOption(

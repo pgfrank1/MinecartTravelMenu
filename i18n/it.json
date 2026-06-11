@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "Mostra un rendering dal vivo della mappa reale di ogni destinazione invece dell'arte della mappa del mondo. I rendering vengono creati una volta per luogo al giorno e messi in cache; l'arte della mappa del mondo resta il ripiego per le mappe non renderizzabili.",
   "config.renderedPreviewZoom.name": "Zoom anteprime renderizzate",
   "config.renderedPreviewZoom.description": "Zoom delle anteprime renderizzate. 100% adatta l'intera mappa alla cella; valori più alti ritagliano più vicino al punto di arrivo.",
+  "config.timeOfDayTint.name": "Tinta in base all'ora",
+  "config.timeOfDayTint.description": "Tinge le anteprime renderizzate delle mappe esterne con la luce esterna attuale, così i viaggi di notte, al crepuscolo o con la pioggia sembrano coerenti. Applicata disegnando l'istantanea in cache: non costa nulla e non renderizza mai di nuovo.",
   "config.previewZoom.name": "Zoom mappa del mondo",
   "config.previewZoom.description": "Quanto sono ingrandite le anteprime della mappa del mondo. 1.0 corrisponde alla scala della schermata mappa del gioco.",
 

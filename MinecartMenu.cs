@@ -108,6 +108,7 @@ namespace MinecartTravelMenu
                     ?? Game1.content.LoadString("Strings\\Locations:MineCart_ChooseDestination");
 
             bool previews = ModEntry.Instance.Config.ShowMapPreviews;
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             foreach (MinecartDestinationData destination in destinations)
             {
                 entries.Add(new Entry
@@ -116,6 +117,21 @@ namespace MinecartTravelMenu
                     Label = TokenParser.ParseText(destination.DisplayName) ?? destination.TargetLocation,
                     Preview = previews ? MapPreview.Resolve(destination) : null
                 });
+            }
+            stopwatch.Stop();
+            if (previews)
+            {
+                int worldMap = 0, rendered = 0, placeholder = 0;
+                foreach (Entry entry in entries)
+                {
+                    if (entry.Preview == null)
+                        continue;
+                    if (entry.Preview.IsWorldMap) worldMap++;
+                    else if (entry.Preview.IsThumbnail) rendered++;
+                    else placeholder++;
+                }
+                var (cacheCount, cacheBytes) = MapThumbnailCache.GetCacheStats();
+                ModEntry.Diag($"Built {entries.Count} destination previews in {stopwatch.ElapsedMilliseconds} ms ({worldMap} world-map, {rendered} rendered, {placeholder} placeholder); snapshot cache: {cacheCount} map(s), ~{cacheBytes / 1024.0 / 1024.0:F1} MB.");
             }
 
             Game1.player.Halt();

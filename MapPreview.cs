@@ -25,6 +25,10 @@ namespace MinecartTravelMenu
         // Thumbnail mode: cached offscreen render of the destination's tilemap.
         private readonly Texture2D? thumbnail;
         private readonly Vector2 markerRatio; // destination tile as a 0..1 ratio of the map
+        private readonly bool outdoorMap;     // outdoor maps get the time-of-day tint
+
+        internal bool IsWorldMap => kind == Kind.WorldMap;
+        internal bool IsThumbnail => kind == Kind.Thumbnail;
 
         private MapPreview()
         {
@@ -39,11 +43,12 @@ namespace MinecartTravelMenu
             this.markerMapPx = markerMapPx;
         }
 
-        private MapPreview(Texture2D thumbnail, Vector2 markerRatio)
+        private MapPreview(Texture2D thumbnail, Vector2 markerRatio, bool outdoorMap)
         {
             kind = Kind.Thumbnail;
             this.thumbnail = thumbnail;
             this.markerRatio = markerRatio;
+            this.outdoorMap = outdoorMap;
         }
 
         /// <summary>Resolve the best available preview for a destination. Never throws.</summary>
@@ -101,7 +106,7 @@ namespace MinecartTravelMenu
                 (destination.TargetTile.X + 0.5f) / Math.Max(1, layerSize.Width),
                 (destination.TargetTile.Y + 0.5f) / Math.Max(1, layerSize.Height));
             ModEntry.DiagVerbose($"Preview '{destination.Id}': {reason}; using live tilemap snapshot of '{location.NameOrUniqueName}'.");
-            return new MapPreview(thumbnail, ratio);
+            return new MapPreview(thumbnail, ratio, location.IsOutdoors);
         }
 
         private static MapPreview? BuildWorldMapPreview(MapAreaPositionWithContext position, MinecartDestinationData destination)
@@ -233,12 +238,31 @@ namespace MinecartTravelMenu
             int w = Math.Min(target.Width, Math.Max(1, (int)(viewW * scale)));
             int h = Math.Min(target.Height, Math.Max(1, (int)(viewH * scale)));
             var dst = new Rectangle(target.X + (target.Width - w) / 2, target.Y + (target.Height - h) / 2, w, h);
-            b.Draw(thumbnail, dst, src, Color.White * alpha);
+            Color tint = outdoorMap && ModEntry.Instance.Config.TimeOfDayTint ? GetTimeOfDayTint() : Color.White;
+            b.Draw(thumbnail, dst, src, tint * alpha);
 
             var marker = new Vector2(
                 dst.X + (markerRatio.X * thumbnail.Width - src.X) * scale,
                 dst.Y + (markerRatio.Y * thumbnail.Height - src.Y) * scale);
             DrawMarker(b, ClampInto(marker, target, 10), alpha);
+        }
+
+        /// <summary>Approximate the game's outdoor ambient as a multiply tint. The lightmap
+        /// pass subtracts outdoorLight² from the screen (ReverseSubtract with
+        /// SourceBlend = SourceColor), so per channel we multiply by 1 - L². outdoorLight
+        /// is near-black in clear daytime (= no tint) and Color.White only in non-gameplay
+        /// resets, which vanilla itself treats as "don't draw lighting".</summary>
+        private static Color GetTimeOfDayTint()
+        {
+            Color darkness = Game1.outdoorLight;
+            if (darkness == Color.White)
+                return Color.White;
+            static int Channel(byte b)
+            {
+                float f = b / 255f;
+                return (int)((1f - f * f) * 255f);
+            }
+            return new Color(Channel(darkness.R), Channel(darkness.G), Channel(darkness.B));
         }
 
         private static void DrawPlaceholder(SpriteBatch b, Rectangle target, float alpha)

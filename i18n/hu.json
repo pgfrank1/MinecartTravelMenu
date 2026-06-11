@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "A világtérkép grafikája helyett minden cél tényleges térképének élő renderelését mutatja. A renderelés helyenként és naponta egyszer készül, majd gyorsítótárba kerül; a nem renderelhető térképeknél a világtérkép grafikája marad a tartalék.",
   "config.renderedPreviewZoom.name": "Renderelt előnézet nagyítása",
   "config.renderedPreviewZoom.description": "A renderelt térkép-előnézetek nagyítása. 100% a teljes térképet a cellába illeszti; nagyobb értékek az érkezési pont köré közelítenek.",
+  "config.timeOfDayTint.name": "Napszak szerinti árnyalat",
+  "config.timeOfDayTint.description": "A kültéri térképek renderelt előnézeteit az aktuális kültéri fénnyel árnyalja, így az éjszakai, alkonyi és esős utak ennek megfelelően néznek ki. A gyorsítótárazott pillanatkép rajzolásakor érvényesül — semmibe sem kerül, és sosem renderel újra.",
   "config.previewZoom.name": "Világtérkép-előnézet nagyítása",
   "config.previewZoom.description": "Mennyire közelítenek rá a világtérkép-előnézetek. Az 1.0 a játékbeli térképképernyő léptékének felel meg.",
 

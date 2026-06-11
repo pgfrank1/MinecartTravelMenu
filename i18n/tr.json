@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "Dünya haritası görseli yerine her hedefin gerçek haritasının canlı görüntüsünü gösterir. Görüntüler her konum için günde bir kez oluşturulur ve önbelleğe alınır; oluşturulamayan haritalar için dünya haritası görseli kullanılmaya devam eder.",
   "config.renderedPreviewZoom.name": "Oluşturulan Önizleme Yakınlaştırması",
   "config.renderedPreviewZoom.description": "Oluşturulan harita önizlemelerinin yakınlaştırması. %100 tüm haritayı hücreye sığdırır; daha yüksek değerler varış noktasına yaklaşır.",
+  "config.timeOfDayTint.name": "Günün Saatine Göre Tonlama",
+  "config.timeOfDayTint.description": "Dış mekân haritalarının oluşturulan önizlemelerini mevcut dış mekân ışığıyla tonlar; gece, alacakaranlık ve yağmur yolculukları ona göre görünür. Önbellekteki görüntü çizilirken uygulanır — hiçbir maliyeti yoktur ve asla yeniden oluşturmaz.",
   "config.previewZoom.name": "Dünya Haritası Yakınlaştırması",
   "config.previewZoom.description": "Dünya haritası önizlemelerinin yakınlaştırma düzeyi. 1.0, oyundaki harita ekranının ölçeğiyle aynıdır.",
 

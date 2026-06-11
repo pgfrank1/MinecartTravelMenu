@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "Show a live render of each destination's actual map instead of the world-map art. Renders are created once per location per day and cached; world-map art remains the fallback for maps that can't be rendered.",
   "config.renderedPreviewZoom.name": "Rendered Preview Zoom",
   "config.renderedPreviewZoom.description": "Zoom for rendered map previews. 100% letterboxes the whole map into the cell; higher values crop closer around the arrival spot.",
+  "config.timeOfDayTint.name": "Time-of-Day Tint",
+  "config.timeOfDayTint.description": "Tint rendered previews of outdoor maps with the current outdoor light, so night, dusk and rainy trips look the part. Applied while drawing the cached snapshot — costs nothing and never re-renders.",
   "config.previewZoom.name": "World-Map Preview Zoom",
   "config.previewZoom.description": "How zoomed-in the world-map previews are. 1.0 matches the in-game map screen's own scale.",
 
