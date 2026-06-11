@@ -22,8 +22,9 @@ namespace MinecartTravelMenu
                     config.Enabled = true;
                     config.ShowMapPreviews = true;
                     config.LiveMapFallback = true;
-                    config.RenderedPreviewsOnly = false;
+                    config.RenderedPreviewsOnly = true;
                     config.RenderedPreviewZoom = 200;
+                    config.DetailedRenders = false;
                     config.TimeOfDayTint = true;
                     config.ShowRegionSubtitles = true;
                     config.PreviewZoom = 1.0f;
@@ -95,6 +96,14 @@ namespace MinecartTravelMenu
                 max: 600,
                 interval: 25,
                 formatValue: v => v + "%"
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.DetailedRenders,
+                setValue: v => config.DetailedRenders = v,
+                name: () => ModEntry.T("config.detailedRenders.name"),
+                tooltip: () => ModEntry.T("config.detailedRenders.description")
             );
 
             api.AddBoolOption(

@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "A világtérkép grafikája helyett minden cél tényleges térképének élő renderelését mutatja. A renderelés helyenként és naponta egyszer készül, majd gyorsítótárba kerül; a nem renderelhető térképeknél a világtérkép grafikája marad a tartalék.",
   "config.renderedPreviewZoom.name": "Renderelt előnézet nagyítása",
   "config.renderedPreviewZoom.description": "A renderelt térkép-előnézetek nagyítása. 100% a teljes térképet a cellába illeszti; nagyobb értékek az érkezési pont köré közelítenek.",
+  "config.detailedRenders.name": "Részletes renderelés",
+  "config.detailedRenders.description": "A renderelt előnézetek az épületeket, fákat, lehelyezett tárgyakat és karaktereket is megrajzolják, mint egy kis képernyőkép, nem csak a térképcsempéket. Naponta az első rendereléskor kicsit lassabb; a gyorsítótár mérete nem változik.",
   "config.showRegionSubtitles.name": "Régiófeliratok",
   "config.showRegionSubtitles.description": "A terület világtérképi nevét keskeny sávként jeleníti meg minden előnézet fölött. Automatikusan rejtve, ha a területnek nincs neve, vagy az megegyezik a cél címével.",
   "config.timeOfDayTint.name": "Napszak szerinti árnyalat",

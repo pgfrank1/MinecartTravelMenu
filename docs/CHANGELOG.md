@@ -1,0 +1,15 @@
+# Changelog
+
+## 1.0.0 (2026-06-11)
+Initial release.
+
+- Grid travel menu replacing the vanilla minecart destination list: up to 4x5 cards per page, sized to content and window, with live reflow on window resize.
+- Map preview on every card with a marker on the exact arrival spot: rendered snapshots of the actual maps by default (zoom 100% to 600%), or world-map art crops via the Rendered Previews Only toggle; world-map art is also the fallback for unrenderable maps, and mods' map art resolves automatically.
+- Optional Detailed Renders setting draws buildings, trees, placed objects and characters into the snapshots, like a tiny screenshot (off by default).
+- Time-of-day tint on rendered previews of outdoor maps (tracks the clock and weather live, at zero render cost).
+- Region subtitles over previews, hidden when redundant and toggleable in config.
+- Ticket prices shown on paid destinations, with unaffordable ones greyed out; purchases use the vanilla confirmation flow.
+- Paging via arrow buttons with a page indicator, Left/Right keys, controller bumpers (both remappable) and the scroll wheel; pages wrap around.
+- Full controller support with cursor snapping; A selects, B closes.
+- Works with any mod that adds destinations through Data/Minecarts, including Integrated Minecarts (ordering and warp fix respected), East Scarp (including its bus network), Ridgeside Village, Sunberry Village and Frontier Farm.
+- Generic Mod Config Menu support; 12 languages; mtm_open and mtm_bench console commands.

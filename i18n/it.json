@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "Mostra un rendering dal vivo della mappa reale di ogni destinazione invece dell'arte della mappa del mondo. I rendering vengono creati una volta per luogo al giorno e messi in cache; l'arte della mappa del mondo resta il ripiego per le mappe non renderizzabili.",
   "config.renderedPreviewZoom.name": "Zoom anteprime renderizzate",
   "config.renderedPreviewZoom.description": "Zoom delle anteprime renderizzate. 100% adatta l'intera mappa alla cella; valori più alti ritagliano più vicino al punto di arrivo.",
+  "config.detailedRenders.name": "Rendering dettagliati",
+  "config.detailedRenders.description": "Le anteprime renderizzate disegnano anche edifici, alberi, oggetti piazzati e personaggi, come un piccolo screenshot, invece delle sole tessere della mappa. Un po' più lento al primo rendering di ogni mappa al giorno; la dimensione della cache non cambia.",
   "config.showRegionSubtitles.name": "Sottotitoli di regione",
   "config.showRegionSubtitles.description": "Mostra il nome dell'area sulla mappa del mondo come piccola striscia sopra ogni anteprima. Nascosto automaticamente quando l'area non ha nome o coincide col titolo della destinazione.",
   "config.timeOfDayTint.name": "Tinta in base all'ora",

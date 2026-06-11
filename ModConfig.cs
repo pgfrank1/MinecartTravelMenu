@@ -15,17 +15,21 @@ namespace MinecartTravelMenu
         /// render a one-off snapshot of the actual tilemap instead of a placeholder.</summary>
         public bool LiveMapFallback { get; set; } = true;
 
-        /// <summary>Use live tilemap renders for ALL destinations instead of world-map art
-        /// (actual map layouts rather than stylized art). Off by default: the world-map
-        /// crops are the intended look and cost nothing, while this renders each
-        /// destination's map once per day. World-map art remains the fallback for maps
-        /// that can't be rendered.</summary>
-        public bool RenderedPreviewsOnly { get; set; } = false;
+        /// <summary>Use live tilemap renders for ALL destinations (actual map layouts)
+        /// instead of world-map art crops. Each map renders once per day and is cached;
+        /// world-map art remains the option when this is off, and the automatic fallback
+        /// for maps that can't be rendered.</summary>
+        public bool RenderedPreviewsOnly { get; set; } = true;
 
         /// <summary>Zoom for rendered tilemap previews, as a percentage. 100 = the whole
         /// map letterboxed into the cell; higher values crop closer around the arrival
         /// spot.</summary>
         public int RenderedPreviewZoom { get; set; } = 200;
+
+        /// <summary>Rendered previews also draw buildings, trees, placed objects and
+        /// characters, like a tiny screenshot, instead of bare map tiles. Costs extra
+        /// time on the first render of each map per day; cache size is unchanged.</summary>
+        public bool DetailedRenders { get; set; } = false;
 
         /// <summary>Tint rendered previews of outdoor maps with the game's current
         /// outdoor light, so night/dusk/rain trips look the part. Applied while drawing

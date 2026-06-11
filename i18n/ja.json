@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "ワールドマップのアートの代わりに、各行き先の実際のマップをライブレンダリングで表示します。レンダリングは場所ごとに1日1回作成されてキャッシュされ、レンダリングできないマップにはワールドマップのアートが引き続き使われます。",
   "config.renderedPreviewZoom.name": "レンダリングのズーム",
   "config.renderedPreviewZoom.description": "レンダリングされたマッププレビューの拡大率。100%はマップ全体をセルに収め、値を上げると到着地点の周辺に寄ります。",
+  "config.detailedRenders.name": "詳細レンダリング",
+  "config.detailedRenders.description": "レンダリングプレビューに建物・木・設置物・キャラクターも描画し、小さなスクリーンショットのように表示します（通常はマップタイルのみ）。各マップの1日最初のレンダリングが少し遅くなりますが、キャッシュサイズは変わりません。",
   "config.showRegionSubtitles.name": "地域名の表示",
   "config.showRegionSubtitles.description": "ワールドマップ上の地域名を各プレビューの上に細い帯で表示します。地域に名前がない場合や行き先の名前と同じ場合は自動的に非表示になります。",
   "config.timeOfDayTint.name": "時間帯ティント",

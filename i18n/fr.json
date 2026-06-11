@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "Affiche un rendu en direct de la vraie carte de chaque destination au lieu de l'art de la carte du monde. Les rendus sont créés une fois par lieu et par jour puis mis en cache ; l'art de la carte du monde reste le recours pour les cartes impossibles à rendre.",
   "config.renderedPreviewZoom.name": "Zoom des aperçus rendus",
   "config.renderedPreviewZoom.description": "Zoom des aperçus rendus. 100 % fait tenir toute la carte dans la case ; des valeurs plus élevées recadrent plus près du point d'arrivée.",
+  "config.detailedRenders.name": "Rendus détaillés",
+  "config.detailedRenders.description": "Les aperçus rendus dessinent aussi les bâtiments, les arbres, les objets placés et les personnages, comme une petite capture d'écran, au lieu des seules tuiles de carte. Un peu plus lent au premier rendu de chaque carte par jour ; la taille du cache ne change pas.",
   "config.showRegionSubtitles.name": "Sous-titres de région",
   "config.showRegionSubtitles.description": "Affiche le nom de la zone sur la carte du monde en petit bandeau au-dessus de chaque aperçu. Masqué automatiquement quand la zone n'a pas de nom ou qu'il correspond au titre de la destination.",
   "config.timeOfDayTint.name": "Teinte selon l'heure",

@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "Muestra un renderizado en vivo del mapa real de cada destino en lugar del arte del mapa del mundo. Los renderizados se crean una vez por ubicación y día y se guardan en caché; el arte del mapa del mundo sigue siendo el respaldo para mapas que no se pueden renderizar.",
   "config.renderedPreviewZoom.name": "Zoom de vistas renderizadas",
   "config.renderedPreviewZoom.description": "Zoom de las vistas previas renderizadas. 100% encaja todo el mapa en la celda; valores mayores recortan más cerca del punto de llegada.",
+  "config.detailedRenders.name": "Renderizados detallados",
+  "config.detailedRenders.description": "Las vistas renderizadas también dibujan edificios, árboles, objetos colocados y personajes, como una pequeña captura, en lugar de solo las casillas del mapa. Algo más lento en el primer renderizado de cada mapa al día; el tamaño de la caché no cambia.",
   "config.showRegionSubtitles.name": "Subtítulos de región",
   "config.showRegionSubtitles.description": "Muestra el nombre del área en el mapa del mundo como una franja pequeña sobre cada vista previa. Se oculta automáticamente cuando el área no tiene nombre o coincide con el título del destino.",
   "config.timeOfDayTint.name": "Tinte según la hora",

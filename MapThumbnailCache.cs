@@ -5,15 +5,16 @@ using xTile.Layers;
 
 namespace MinecartTravelMenu
 {
-    /// <summary>Renders a location's tilemap to a small cached texture, for destinations
-    /// that have no Data/WorldMap entry. Tiles only: buildings, trees and objects aren't
-    /// map tiles, so the snapshot shows the bare terrain layout.</summary>
+    /// <summary>Renders a location's map to a small cached texture for the menu's preview
+    /// cards. By default it draws map tiles only: buildings, trees and objects aren't
+    /// tiles, so the snapshot shows the bare terrain layout. The DetailedRenders config
+    /// option adds them by replaying the game's own world draw at thumbnail scale.</summary>
     internal static class MapThumbnailCache
     {
         private static readonly Dictionary<string, RenderTarget2D> Cache = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Skip maps whose full-size render wouldn't fit a conservative GPU render
-        /// target (16 px/tile, so 256x256 tiles). Such maps fall back to the placeholder.</summary>
+        /// target (16 px/tile, so 256x256 tiles). Such maps fall back to world-map art.</summary>
         private const int MaxSourcePixels = 4096;
 
         /// <summary>Longest edge of the cached downscaled thumbnail. Sized with headroom
@@ -26,7 +27,8 @@ namespace MinecartTravelMenu
             if (location == null || map == null || map.Layers.Count == 0)
                 return null;
 
-            string key = location.NameOrUniqueName + "|" + Game1.currentSeason;
+            bool detailed = ModEntry.Instance.Config.DetailedRenders;
+            string key = location.NameOrUniqueName + "|" + Game1.currentSeason + (detailed ? "|detailed" : "");
             if (Cache.TryGetValue(key, out RenderTarget2D? cached))
             {
                 if (!cached.IsDisposed)
@@ -47,6 +49,7 @@ namespace MinecartTravelMenu
             RenderTargetBinding[] previousTargets = device.GetRenderTargets();
             RenderTarget2D? full = null;
             RenderTarget2D? thumb = null;
+            bool renderedDetailed = false;
             try
             {
                 map.LoadTileSheets(Game1.mapDisplayDevice);
@@ -55,30 +58,32 @@ namespace MinecartTravelMenu
                 device.SetRenderTarget(full);
                 device.Clear(Color.Black);
 
-                // render through Game1.spriteBatch: mods that patch xTile layer drawing
-                // (e.g. Dynamic Reflections) draw via Game1.spriteBatch directly, so a
-                // private batch leaves theirs without an active Begin and they throw
-                SpriteBatch batch = Game1.spriteBatch;
-                batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, RasterizerState.CullNone);
-                try
+                if (detailed)
                 {
-                    Game1.mapDisplayDevice.BeginScene(batch);
-                    var viewport = new xTile.Dimensions.Rectangle(0, 0, srcW, srcH);
-                    foreach (Layer layer in GetDrawLayers(location))
-                        layer.Draw(Game1.mapDisplayDevice, viewport, xTile.Dimensions.Location.Origin, false, 1);
-                    Game1.mapDisplayDevice.EndScene();
+                    try
+                    {
+                        RenderDetailed(location, srcW, srcH);
+                        renderedDetailed = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        ModEntry.Diag($"Detailed render for '{location.NameOrUniqueName}' failed; falling back to tiles only. Error:\n{ex}");
+                        try { Game1.spriteBatch.End(); } catch { /* batch may not have begun */ }
+                        device.SetRenderTarget(full);
+                        device.Clear(Color.Black);
+                    }
                 }
-                finally
-                {
-                    batch.End();
-                }
+                if (!renderedDetailed)
+                    RenderTilesOnly(location, srcW, srcH);
 
+                // downscale so the cache stays small
                 float scale = Math.Min(1f, Math.Min(MaxThumbPixels / (float)srcW, MaxThumbPixels / (float)srcH));
                 if (scale < 1f)
                 {
                     thumb = new RenderTarget2D(device, Math.Max(1, (int)(srcW * scale)), Math.Max(1, (int)(srcH * scale)), false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
                     device.SetRenderTarget(thumb);
                     device.Clear(Color.Black);
+                    SpriteBatch batch = Game1.spriteBatch;
                     batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.LinearClamp, null, RasterizerState.CullNone);
                     try
                     {
@@ -114,23 +119,103 @@ namespace MinecartTravelMenu
             }
             Cache[key] = result;
             stopwatch.Stop();
-            ModEntry.Diag($"Rendered tilemap snapshot for '{location.NameOrUniqueName}': {srcW / 16}x{srcH / 16} tiles -> {result.Width}x{result.Height}px (~{(long)result.Width * result.Height * 4 / 1024} KB) in {stopwatch.ElapsedMilliseconds} ms.");
+            ModEntry.Diag($"Rendered tilemap snapshot for '{location.NameOrUniqueName}'{(renderedDetailed ? " (detailed)" : "")}: {srcW / 16}x{srcH / 16} tiles -> {result.Width}x{result.Height}px (~{(long)result.Width * result.Height * 4 / 1024} KB) in {stopwatch.ElapsedMilliseconds} ms.");
             return result;
         }
 
-        /// <summary>Current cache footprint: entry count and approximate texture bytes (RGBA).</summary>
-        public static (int Count, long Bytes) GetCacheStats()
+        /// <summary>Map tile layers only, rendered at 16 px/tile. Renders through
+        /// Game1.spriteBatch: mods that patch xTile layer drawing (e.g. Dynamic
+        /// Reflections) draw via Game1.spriteBatch directly, so a private batch would
+        /// leave theirs without an active Begin and they throw.</summary>
+        private static void RenderTilesOnly(GameLocation location, int srcW, int srcH)
         {
-            int count = 0;
-            long bytes = 0;
-            foreach (RenderTarget2D target in Cache.Values)
+            SpriteBatch batch = Game1.spriteBatch;
+            batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, RasterizerState.CullNone);
+            try
             {
-                if (target.IsDisposed)
-                    continue;
-                count++;
-                bytes += (long)target.Width * target.Height * 4;
+                Game1.mapDisplayDevice.BeginScene(batch);
+                var viewport = new xTile.Dimensions.Rectangle(0, 0, srcW, srcH);
+                foreach (Layer layer in GetDrawLayers(location))
+                    layer.Draw(Game1.mapDisplayDevice, viewport, xTile.Dimensions.Location.Origin, false, 1);
+                Game1.mapDisplayDevice.EndScene();
             }
-            return (count, bytes);
+            finally
+            {
+                batch.End();
+            }
+        }
+
+        /// <summary>Replay the game's world draw order (background layers, water, floor
+        /// decorations, building layers, then GameLocation.draw for buildings, trees,
+        /// objects and characters, then the front and always-front layers) at the native
+        /// 64 px/tile coordinates entity draw code hardcodes, scaled onto the 16 px/tile
+        /// snapshot via a transform matrix. Game1.viewport and Game1.currentLocation are
+        /// swapped for the duration because entity draw code reads them; both are restored
+        /// before returning.</summary>
+        private static void RenderDetailed(GameLocation location, int srcW, int srcH)
+        {
+            SpriteBatch batch = Game1.spriteBatch;
+            Matrix matrix = Matrix.CreateScale(0.25f); // 64 px/tile world -> 16 px/tile target
+            xTile.Dimensions.Rectangle oldViewport = Game1.viewport;
+            GameLocation oldLocation = Game1.currentLocation;
+            try
+            {
+                Game1.currentLocation = location;
+                Game1.viewport = new xTile.Dimensions.Rectangle(0, 0, srcW * 4, srcH * 4);
+                Game1.mapDisplayDevice.BeginScene(batch);
+
+                foreach (var pair in location.backgroundLayers)
+                {
+                    batch.Begin(SpriteSortMode.Texture, BlendState.AlphaBlend, SamplerState.LinearClamp, null, RasterizerState.CullNone, null, matrix);
+                    pair.Key.Draw(Game1.mapDisplayDevice, Game1.viewport, xTile.Dimensions.Location.Origin, false, 4, -1f);
+                    batch.End();
+                }
+
+                batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, null, RasterizerState.CullNone, null, matrix);
+                location.drawWater(batch);
+                batch.End();
+
+                batch.Begin(SpriteSortMode.FrontToBack, BlendState.AlphaBlend, SamplerState.LinearClamp, null, RasterizerState.CullNone, null, matrix);
+                location.drawFloorDecorations(batch);
+                batch.End();
+
+                batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, null, RasterizerState.CullNone, null, matrix);
+                float layerSubSort = 0.1f;
+                for (int i = 0; i < location.buildingLayers.Count; i++)
+                {
+                    float layer = location.buildingLayers.Count > 1 ? (float)i / (location.buildingLayers.Count - 1) : 0f;
+                    location.buildingLayers[i].Key.Draw(Game1.mapDisplayDevice, Game1.viewport, xTile.Dimensions.Location.Origin, false, 4, layerSubSort * layer);
+                }
+                batch.End();
+
+                batch.Begin(SpriteSortMode.FrontToBack, BlendState.AlphaBlend, SamplerState.LinearClamp, null, RasterizerState.CullNone, null, matrix);
+                location.draw(batch);
+                for (int i = 0; i < location.frontLayers.Count; i++)
+                {
+                    float layer = location.frontLayers.Count > 1 ? (float)i / (location.frontLayers.Count - 1) : 0f;
+                    location.frontLayers[i].Key.Draw(Game1.mapDisplayDevice, Game1.viewport, xTile.Dimensions.Location.Origin, false, 4, 64f + layerSubSort * layer);
+                }
+                location.drawAboveFrontLayer(batch);
+                batch.End();
+
+                foreach (var pair in location.alwaysFrontLayers)
+                {
+                    batch.Begin(SpriteSortMode.Texture, BlendState.AlphaBlend, SamplerState.LinearClamp, null, RasterizerState.CullNone, null, matrix);
+                    pair.Key.Draw(Game1.mapDisplayDevice, Game1.viewport, xTile.Dimensions.Location.Origin, false, 4, -1f);
+                    batch.End();
+                }
+
+                batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, null, RasterizerState.CullNone, null, matrix);
+                location.drawAboveAlwaysFrontLayer(batch);
+                batch.End();
+
+                Game1.mapDisplayDevice.EndScene();
+            }
+            finally
+            {
+                Game1.viewport = oldViewport;
+                Game1.currentLocation = oldLocation;
+            }
         }
 
         /// <summary>The location's layers in the game's own draw order. Prefers the sorted
@@ -160,6 +245,21 @@ namespace MinecartTravelMenu
                         yield return layer;
                 }
             }
+        }
+
+        /// <summary>Current cache footprint: entry count and approximate texture bytes (RGBA).</summary>
+        public static (int Count, long Bytes) GetCacheStats()
+        {
+            int count = 0;
+            long bytes = 0;
+            foreach (RenderTarget2D target in Cache.Values)
+            {
+                if (target.IsDisposed)
+                    continue;
+                count++;
+                bytes += (long)target.Width * target.Height * 4;
+            }
+            return (count, bytes);
         }
 
         public static void Clear()

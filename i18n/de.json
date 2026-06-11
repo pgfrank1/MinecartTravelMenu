@@ -15,6 +15,8 @@
   "config.renderedPreviewsOnly.description": "Zeigt statt der Weltkarten-Grafik eine Live-Renderansicht der tatsächlichen Karte jedes Ziels. Renderings entstehen einmal pro Ort und Tag und werden zwischengespeichert; für nicht renderbare Karten bleibt die Weltkarten-Grafik der Fallback.",
   "config.renderedPreviewZoom.name": "Zoom gerenderter Vorschauen",
   "config.renderedPreviewZoom.description": "Zoom für gerenderte Kartenvorschauen. 100 % passt die ganze Karte in die Kachel ein; höhere Werte zeigen einen näheren Ausschnitt um den Ankunftspunkt.",
+  "config.detailedRenders.name": "Detaillierte Renderings",
+  "config.detailedRenders.description": "Gerenderte Vorschauen zeichnen auch Gebäude, Bäume, platzierte Objekte und Charaktere, wie ein kleiner Screenshot, statt nur Kartenkacheln. Beim ersten Rendern jeder Karte pro Tag etwas langsamer; die Cache-Größe bleibt gleich.",
   "config.showRegionSubtitles.name": "Regions-Untertitel",
   "config.showRegionSubtitles.description": "Zeigt den Weltkarten-Namen des Gebiets als schmalen Streifen über jeder Vorschau. Wird automatisch ausgeblendet, wenn das Gebiet keinen Namen hat oder er dem Zieltitel entspricht.",
   "config.timeOfDayTint.name": "Tageszeit-Tönung",
