@@ -54,7 +54,7 @@ namespace MinecartTravelMenu
                 GameLocation? location = Game1.getLocationFromName(destination.TargetLocation);
                 if (location == null)
                 {
-                    ModEntry.DiagVerbose($"Preview '{destination.Id}': target location '{destination.TargetLocation}' not found; using placeholder.");
+                    ModEntry.Diag($"Preview '{destination.Id}': target location '{destination.TargetLocation}' not found; using placeholder.");
                     return new MapPreview();
                 }
 
@@ -80,7 +80,7 @@ namespace MinecartTravelMenu
                     }
                 }
 
-                ModEntry.DiagVerbose($"Preview '{destination.Id}': no world-map data and no tilemap snapshot; using placeholder.");
+                ModEntry.Diag($"Preview '{destination.Id}': no world-map data and no tilemap snapshot; using placeholder.");
             }
             catch (Exception ex)
             {
@@ -225,11 +225,12 @@ namespace MinecartTravelMenu
         private static void DrawMarker(SpriteBatch b, Vector2 point, float alpha)
         {
             float bob = (float)(2.0 + 2.0 * Math.Sin(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / 250.0));
+            // the sprite points up; rotate a half-turn so it points down at the destination
             b.Draw(Game1.mouseCursors,
-                new Vector2(point.X, point.Y - 14f - bob),
+                new Vector2(point.X, point.Y - 10f - bob),
                 new Rectangle(412, 495, 5, 4),
                 Color.White * alpha,
-                MathF.PI / 2f,
+                MathF.PI,
                 new Vector2(2.5f, 2f),
                 4f,
                 SpriteEffects.None,

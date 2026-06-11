@@ -1,0 +1,32 @@
+{
+  "config.section.title.menu": "Menu",
+  "config.enabled.name": "Activer le menu en grille",
+  "config.enabled.description": "Remplace la liste vanilla des destinations du wagonnet par le menu de voyage en grille. Désactivez pour rétablir le dialogue vanilla (p. ex. pour écarter un conflit avec un autre mod).",
+  "config.maxRowsPerPage.name": "Lignes max. par page",
+  "config.maxRowsPerPage.description": "Nombre maximal de lignes de la grille par page (grille large de 4 colonnes max.). « Auto » ajuste autant de lignes que la fenêtre le permet, jusqu'à 5.",
+  "config.maxRowsPerPage.valueAuto": "Auto (adapter à la fenêtre)",
+
+  "config.section.title.previews": "Aperçus de carte",
+  "config.showMapPreviews.name": "Afficher les aperçus de carte",
+  "config.showMapPreviews.description": "Affiche un extrait de la carte du monde sous le nom de chaque destination.",
+  "config.liveMapFallback.name": "Rendre les aperçus manquants",
+  "config.liveMapFallback.description": "Pour les destinations sans données de carte du monde (certains lieux moddés), rend un petit instantané de la vraie carte au lieu d'un espace réservé.",
+  "config.previewZoom.name": "Zoom de l'aperçu",
+  "config.previewZoom.description": "Niveau de zoom des aperçus de la carte du monde. 1.0 correspond à l'échelle de l'écran de carte du jeu.",
+
+  "config.section.title.prices": "Prix des billets",
+  "config.showPrices.name": "Afficher le prix des billets",
+  "config.showPrices.description": "Affiche le prix du billet pour les destinations payantes.",
+  "config.dimUnaffordable.name": "Griser les destinations inabordables",
+  "config.dimUnaffordable.description": "Grise les destinations que vous ne pouvez pas payer actuellement. Elles restent sélectionnables ; le dialogue d'achat vanilla gère le paiement.",
+
+  "config.section.title.paging": "Navigation des pages",
+  "config.prevPageKeys.name": "Page précédente",
+  "config.prevPageKeys.description": "Touches/boutons qui passent à la page précédente quand le menu est ouvert. Les flèches du clavier ne s'appliquent que sans navigation à la manette.",
+  "config.nextPageKeys.name": "Page suivante",
+  "config.nextPageKeys.description": "Touches/boutons qui passent à la page suivante quand le menu est ouvert. Les flèches du clavier ne s'appliquent que sans navigation à la manette.",
+
+  "config.section.title.logging": "Journalisation",
+  "config.verboseLogging.name": "Journalisation détaillée",
+  "config.verboseLogging.description": "Écrit des diagnostics détaillés du menu et des aperçus dans le journal SMAPI. À activer uniquement pour déboguer."
+}

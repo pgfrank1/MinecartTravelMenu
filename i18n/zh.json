@@ -1,0 +1,32 @@
+{
+  "config.section.title.menu": "菜单",
+  "config.enabled.name": "启用网格菜单",
+  "config.enabled.description": "用网格式旅行菜单替换原版矿车目的地列表。关闭后恢复原版对话框（例如用于排查与其他模组的冲突）。",
+  "config.maxRowsPerPage.name": "每页最大行数",
+  "config.maxRowsPerPage.description": "每页网格的最大行数（网格最宽 4 列）。“自动”会根据窗口大小尽量容纳行数，最多 5 行。",
+  "config.maxRowsPerPage.valueAuto": "自动（适应窗口）",
+
+  "config.section.title.previews": "地图预览",
+  "config.showMapPreviews.name": "显示地图预览",
+  "config.showMapPreviews.description": "在每个目的地名称下方显示一小块世界地图。",
+  "config.liveMapFallback.name": "渲染缺失的预览",
+  "config.liveMapFallback.description": "对于没有世界地图数据的目的地（部分模组地点），渲染实际地图的小快照来代替占位符。",
+  "config.previewZoom.name": "预览缩放",
+  "config.previewZoom.description": "世界地图预览的放大程度。1.0 与游戏内地图界面的比例一致。",
+
+  "config.section.title.prices": "车票价格",
+  "config.showPrices.name": "显示车票价格",
+  "config.showPrices.description": "在收费目的地上显示车票价格。",
+  "config.dimUnaffordable.name": "淡化买不起的目的地",
+  "config.dimUnaffordable.description": "将你目前付不起的目的地变暗。它们仍可选择；付款由原版购买对话框处理。",
+
+  "config.section.title.paging": "翻页",
+  "config.prevPageKeys.name": "上一页",
+  "config.prevPageKeys.description": "菜单打开时翻到上一页的按键/按钮。键盘方向键仅在不使用手柄操作时生效。",
+  "config.nextPageKeys.name": "下一页",
+  "config.nextPageKeys.description": "菜单打开时翻到下一页的按键/按钮。键盘方向键仅在不使用手柄操作时生效。",
+
+  "config.section.title.logging": "日志",
+  "config.verboseLogging.name": "详细日志",
+  "config.verboseLogging.description": "将菜单/预览的详细诊断写入 SMAPI 日志。仅在排查问题时启用。"
+}

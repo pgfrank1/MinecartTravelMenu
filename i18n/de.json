@@ -1,0 +1,32 @@
+{
+  "config.section.title.menu": "Menü",
+  "config.enabled.name": "Gitter-Menü aktivieren",
+  "config.enabled.description": "Ersetzt die Vanilla-Liste der Lorenziele durch das Gitter-Reisemenü. Deaktivieren, um den Vanilla-Dialog wiederherzustellen (z. B. um einen Konflikt mit einer anderen Mod auszuschließen).",
+  "config.maxRowsPerPage.name": "Max. Zeilen pro Seite",
+  "config.maxRowsPerPage.description": "Maximale Gitterzeilen pro Seite (das Gitter ist bis zu 4 Spalten breit). 'Auto' passt so viele Zeilen ein, wie das Fenster erlaubt, höchstens 5.",
+  "config.maxRowsPerPage.valueAuto": "Auto (ans Fenster anpassen)",
+
+  "config.section.title.previews": "Kartenvorschau",
+  "config.showMapPreviews.name": "Kartenvorschau anzeigen",
+  "config.showMapPreviews.description": "Zeigt unter jedem Zielnamen einen Ausschnitt der Weltkarte.",
+  "config.liveMapFallback.name": "Fehlende Vorschauen rendern",
+  "config.liveMapFallback.description": "Für Ziele ohne Weltkarten-Daten (manche Mod-Orte) wird ein kleiner Schnappschuss der echten Karte gerendert statt eines Platzhalters.",
+  "config.previewZoom.name": "Vorschau-Zoom",
+  "config.previewZoom.description": "Wie stark die Weltkarten-Vorschau herangezoomt ist. 1.0 entspricht dem Maßstab der Kartenansicht im Spiel.",
+
+  "config.section.title.prices": "Ticketpreise",
+  "config.showPrices.name": "Ticketpreise anzeigen",
+  "config.showPrices.description": "Zeigt den Ticketpreis bei Zielen an, die eine Gebühr verlangen.",
+  "config.dimUnaffordable.name": "Unerschwingliche Ziele ausgrauen",
+  "config.dimUnaffordable.description": "Graut Ziele aus, die du dir gerade nicht leisten kannst. Sie bleiben auswählbar; die Bezahlung läuft weiterhin über den Vanilla-Kaufdialog.",
+
+  "config.section.title.paging": "Seitennavigation",
+  "config.prevPageKeys.name": "Vorherige Seite",
+  "config.prevPageKeys.description": "Tasten/Knöpfe, die im offenen Menü zur vorherigen Seite blättern. Die Pfeiltasten gelten nur, wenn nicht mit dem Controller navigiert wird.",
+  "config.nextPageKeys.name": "Nächste Seite",
+  "config.nextPageKeys.description": "Tasten/Knöpfe, die im offenen Menü zur nächsten Seite blättern. Die Pfeiltasten gelten nur, wenn nicht mit dem Controller navigiert wird.",
+
+  "config.section.title.logging": "Protokollierung",
+  "config.verboseLogging.name": "Ausführliche Protokollierung",
+  "config.verboseLogging.description": "Schreibt detaillierte Menü-/Vorschau-Diagnosen ins SMAPI-Log. Nur zum Debuggen aktivieren."
+}

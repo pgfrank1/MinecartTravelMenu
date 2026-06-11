@@ -1,0 +1,32 @@
+{
+  "config.section.title.menu": "メニュー",
+  "config.enabled.name": "グリッドメニューを有効化",
+  "config.enabled.description": "バニラのトロッコ行き先リストをグリッド式の移動メニューに置き換えます。オフにするとバニラのダイアログに戻ります（他Modとの競合の切り分けなどに）。",
+  "config.maxRowsPerPage.name": "1ページの最大行数",
+  "config.maxRowsPerPage.description": "1ページあたりのグリッドの最大行数（グリッドは最大4列）。「自動」はウィンドウに収まる行数（最大5行）に合わせます。",
+  "config.maxRowsPerPage.valueAuto": "自動（ウィンドウに合わせる）",
+
+  "config.section.title.previews": "マッププレビュー",
+  "config.showMapPreviews.name": "マッププレビューを表示",
+  "config.showMapPreviews.description": "各行き先名の下にワールドマップの切り抜きを表示します。",
+  "config.liveMapFallback.name": "欠けたプレビューを描画",
+  "config.liveMapFallback.description": "ワールドマップのデータがない行き先（一部のModロケーション）では、プレースホルダーの代わりに実際のマップの小さなスナップショットを描画します。",
+  "config.previewZoom.name": "プレビューのズーム",
+  "config.previewZoom.description": "ワールドマップのプレビューの拡大率。1.0はゲーム内マップ画面と同じ縮尺です。",
+
+  "config.section.title.prices": "切符の料金",
+  "config.showPrices.name": "切符の料金を表示",
+  "config.showPrices.description": "料金が必要な行き先に切符の値段を表示します。",
+  "config.dimUnaffordable.name": "買えない行き先を暗く表示",
+  "config.dimUnaffordable.description": "今は支払えない行き先を暗く表示します。選択は可能で、支払いはバニラの購入ダイアログが処理します。",
+
+  "config.section.title.paging": "ページ操作",
+  "config.prevPageKeys.name": "前のページ",
+  "config.prevPageKeys.description": "メニューを開いている間に前のページへ移動するキー/ボタン。キーボードの矢印キーはコントローラーで操作していないときのみ有効です。",
+  "config.nextPageKeys.name": "次のページ",
+  "config.nextPageKeys.description": "メニューを開いている間に次のページへ移動するキー/ボタン。キーボードの矢印キーはコントローラーで操作していないときのみ有効です。",
+
+  "config.section.title.logging": "ログ",
+  "config.verboseLogging.name": "詳細ログ",
+  "config.verboseLogging.description": "メニュー/プレビューの詳細な診断をSMAPIログに書き込みます。問題のデバッグ時のみ有効にしてください。"
+}

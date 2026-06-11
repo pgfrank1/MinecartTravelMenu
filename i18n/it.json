@@ -1,0 +1,32 @@
+{
+  "config.section.title.menu": "Menu",
+  "config.enabled.name": "Attiva menu a griglia",
+  "config.enabled.description": "Sostituisce l'elenco vanilla delle destinazioni del carrello con il menu di viaggio a griglia. Disattivalo per ripristinare il dialogo vanilla (ad es. per escludere un conflitto con un'altra mod).",
+  "config.maxRowsPerPage.name": "Righe max per pagina",
+  "config.maxRowsPerPage.description": "Numero massimo di righe della griglia per pagina (griglia larga fino a 4 colonne). 'Auto' adatta quante righe consente la finestra, fino a 5.",
+  "config.maxRowsPerPage.valueAuto": "Auto (adatta alla finestra)",
+
+  "config.section.title.previews": "Anteprime mappa",
+  "config.showMapPreviews.name": "Mostra anteprime mappa",
+  "config.showMapPreviews.description": "Mostra un ritaglio della mappa del mondo sotto il nome di ogni destinazione.",
+  "config.liveMapFallback.name": "Renderizza anteprime mancanti",
+  "config.liveMapFallback.description": "Per le destinazioni senza dati della mappa del mondo (alcuni luoghi moddati), renderizza una piccola istantanea della mappa reale invece di un segnaposto.",
+  "config.previewZoom.name": "Zoom anteprima",
+  "config.previewZoom.description": "Quanto sono ingrandite le anteprime della mappa del mondo. 1.0 corrisponde alla scala della schermata mappa del gioco.",
+
+  "config.section.title.prices": "Prezzi dei biglietti",
+  "config.showPrices.name": "Mostra prezzi dei biglietti",
+  "config.showPrices.description": "Mostra il prezzo del biglietto sulle destinazioni a pagamento.",
+  "config.dimUnaffordable.name": "Oscura destinazioni troppo costose",
+  "config.dimUnaffordable.description": "Oscura le destinazioni che al momento non puoi permetterti. Restano selezionabili; il pagamento è gestito dal dialogo di acquisto vanilla.",
+
+  "config.section.title.paging": "Navigazione pagine",
+  "config.prevPageKeys.name": "Pagina precedente",
+  "config.prevPageKeys.description": "Tasti/pulsanti che passano alla pagina precedente quando il menu è aperto. Le frecce della tastiera valgono solo quando non si naviga col controller.",
+  "config.nextPageKeys.name": "Pagina successiva",
+  "config.nextPageKeys.description": "Tasti/pulsanti che passano alla pagina successiva quando il menu è aperto. Le frecce della tastiera valgono solo quando non si naviga col controller.",
+
+  "config.section.title.logging": "Registrazione",
+  "config.verboseLogging.name": "Registrazione dettagliata",
+  "config.verboseLogging.description": "Scrive diagnostiche dettagliate di menu/anteprime nel log di SMAPI. Attivala solo per il debug."
+}

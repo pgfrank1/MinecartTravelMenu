@@ -37,7 +37,7 @@ namespace MinecartTravelMenu
             int srcH = map.Layers[0].LayerSize.Height * 16;
             if (srcW <= 0 || srcH <= 0 || srcW > MaxSourcePixels || srcH > MaxSourcePixels)
             {
-                ModEntry.DiagVerbose($"Tilemap snapshot for '{location.NameOrUniqueName}' skipped: map is {srcW}x{srcH}px at 16px/tile.");
+                ModEntry.Diag($"Tilemap snapshot for '{location.NameOrUniqueName}' skipped: map is {srcW}x{srcH}px at 16px/tile.");
                 return null;
             }
 
@@ -52,14 +52,22 @@ namespace MinecartTravelMenu
                 full = new RenderTarget2D(device, srcW, srcH, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
                 device.SetRenderTarget(full);
                 device.Clear(Color.Black);
-                using (var batch = new SpriteBatch(device))
+
+                // render through Game1.spriteBatch: mods that patch xTile layer drawing
+                // (e.g. Dynamic Reflections) draw via Game1.spriteBatch directly, so a
+                // private batch leaves theirs without an active Begin and they throw
+                SpriteBatch batch = Game1.spriteBatch;
+                batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, RasterizerState.CullNone);
+                try
                 {
-                    batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, null, RasterizerState.CullNone);
                     Game1.mapDisplayDevice.BeginScene(batch);
                     var viewport = new xTile.Dimensions.Rectangle(0, 0, srcW, srcH);
                     foreach (Layer layer in GetDrawLayers(location))
                         layer.Draw(Game1.mapDisplayDevice, viewport, xTile.Dimensions.Location.Origin, false, 1);
                     Game1.mapDisplayDevice.EndScene();
+                }
+                finally
+                {
                     batch.End();
                 }
 
@@ -69,10 +77,15 @@ namespace MinecartTravelMenu
                     thumb = new RenderTarget2D(device, Math.Max(1, (int)(srcW * scale)), Math.Max(1, (int)(srcH * scale)), false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
                     device.SetRenderTarget(thumb);
                     device.Clear(Color.Black);
-                    using var batch = new SpriteBatch(device);
                     batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.LinearClamp, null, RasterizerState.CullNone);
-                    batch.Draw(full, new Rectangle(0, 0, thumb.Width, thumb.Height), Color.White);
-                    batch.End();
+                    try
+                    {
+                        batch.Draw(full, new Rectangle(0, 0, thumb.Width, thumb.Height), Color.White);
+                    }
+                    finally
+                    {
+                        batch.End();
+                    }
                 }
             }
             catch (Exception ex)

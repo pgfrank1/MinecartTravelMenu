@@ -1,0 +1,32 @@
+{
+  "config.section.title.menu": "Menu",
+  "config.enabled.name": "Ativar menu em grade",
+  "config.enabled.description": "Substitui a lista vanilla de destinos do carrinho pelo menu de viagem em grade. Desative para restaurar o diálogo vanilla (ex.: para descartar conflito com outro mod).",
+  "config.maxRowsPerPage.name": "Máx. de linhas por página",
+  "config.maxRowsPerPage.description": "Máximo de linhas da grade por página (a grade tem até 4 colunas). 'Auto' ajusta quantas linhas a janela permitir, até 5.",
+  "config.maxRowsPerPage.valueAuto": "Auto (ajustar à janela)",
+
+  "config.section.title.previews": "Prévias do mapa",
+  "config.showMapPreviews.name": "Mostrar prévias do mapa",
+  "config.showMapPreviews.description": "Mostra um recorte do mapa-múndi abaixo do nome de cada destino.",
+  "config.liveMapFallback.name": "Renderizar prévias ausentes",
+  "config.liveMapFallback.description": "Para destinos sem dados do mapa-múndi (alguns locais de mods), renderiza um pequeno instantâneo do mapa real em vez de um espaço reservado.",
+  "config.previewZoom.name": "Zoom da prévia",
+  "config.previewZoom.description": "Quão ampliadas são as prévias do mapa-múndi. 1.0 corresponde à escala da tela de mapa do jogo.",
+
+  "config.section.title.prices": "Preços das passagens",
+  "config.showPrices.name": "Mostrar preços das passagens",
+  "config.showPrices.description": "Mostra o preço da passagem nos destinos que cobram tarifa.",
+  "config.dimUnaffordable.name": "Escurecer destinos caros demais",
+  "config.dimUnaffordable.description": "Escurece destinos que você não pode pagar no momento. Continuam selecionáveis; o pagamento é tratado pelo diálogo de compra vanilla.",
+
+  "config.section.title.paging": "Navegação de páginas",
+  "config.prevPageKeys.name": "Página anterior",
+  "config.prevPageKeys.description": "Teclas/botões que voltam à página anterior com o menu aberto. As setas do teclado só valem quando não se navega com controle.",
+  "config.nextPageKeys.name": "Próxima página",
+  "config.nextPageKeys.description": "Teclas/botões que avançam à próxima página com o menu aberto. As setas do teclado só valem quando não se navega com controle.",
+
+  "config.section.title.logging": "Registro",
+  "config.verboseLogging.name": "Registro detalhado",
+  "config.verboseLogging.description": "Grava diagnósticos detalhados de menu/prévia no log do SMAPI. Ative apenas para depurar um problema."
+}

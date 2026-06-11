@@ -1,0 +1,32 @@
+{
+  "config.section.title.menu": "Menú",
+  "config.enabled.name": "Activar menú de cuadrícula",
+  "config.enabled.description": "Reemplaza la lista vanilla de destinos de la vagoneta por el menú de viaje en cuadrícula. Desactívalo para restaurar el diálogo vanilla (p. ej., para descartar un conflicto con otro mod).",
+  "config.maxRowsPerPage.name": "Máx. filas por página",
+  "config.maxRowsPerPage.description": "Filas máximas de la cuadrícula por página (la cuadrícula tiene hasta 4 columnas). 'Auto' ajusta tantas filas como permita la ventana, hasta 5.",
+  "config.maxRowsPerPage.valueAuto": "Auto (ajustar a la ventana)",
+
+  "config.section.title.previews": "Vistas previas del mapa",
+  "config.showMapPreviews.name": "Mostrar vistas previas del mapa",
+  "config.showMapPreviews.description": "Muestra un fragmento del mapa del mundo bajo el nombre de cada destino.",
+  "config.liveMapFallback.name": "Renderizar vistas previas faltantes",
+  "config.liveMapFallback.description": "Para destinos sin datos del mapa del mundo (algunas ubicaciones de mods), renderiza una pequeña captura del mapa real en lugar de un marcador de posición.",
+  "config.previewZoom.name": "Zoom de la vista previa",
+  "config.previewZoom.description": "Cuánto se acercan las vistas previas del mapa del mundo. 1.0 coincide con la escala de la pantalla de mapa del juego.",
+
+  "config.section.title.prices": "Precios de billete",
+  "config.showPrices.name": "Mostrar precios de billete",
+  "config.showPrices.description": "Muestra el precio del billete en los destinos que cobran una tarifa.",
+  "config.dimUnaffordable.name": "Atenuar destinos inasequibles",
+  "config.dimUnaffordable.description": "Atenúa los destinos que no puedes pagar ahora mismo. Siguen siendo seleccionables; el diálogo de compra vanilla gestiona el pago.",
+
+  "config.section.title.paging": "Navegación de páginas",
+  "config.prevPageKeys.name": "Página anterior",
+  "config.prevPageKeys.description": "Teclas/botones que pasan a la página anterior con el menú abierto. Las flechas del teclado solo aplican cuando no se navega con mando.",
+  "config.nextPageKeys.name": "Página siguiente",
+  "config.nextPageKeys.description": "Teclas/botones que pasan a la página siguiente con el menú abierto. Las flechas del teclado solo aplican cuando no se navega con mando.",
+
+  "config.section.title.logging": "Registro",
+  "config.verboseLogging.name": "Registro detallado",
+  "config.verboseLogging.description": "Escribe diagnósticos detallados de menú/vista previa en el registro de SMAPI. Actívalo solo para depurar un problema."
+}

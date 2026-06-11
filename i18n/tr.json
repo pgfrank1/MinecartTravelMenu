@@ -1,0 +1,32 @@
+{
+  "config.section.title.menu": "Menü",
+  "config.enabled.name": "Izgara Menüsünü Etkinleştir",
+  "config.enabled.description": "Vanilla madenci arabası hedef listesini ızgara seyahat menüsüyle değiştirir. Vanilla diyaloğuna dönmek için kapatın (örn. başka bir modla çakışmayı elemek için).",
+  "config.maxRowsPerPage.name": "Sayfa Başına Maks. Satır",
+  "config.maxRowsPerPage.description": "Sayfa başına en fazla ızgara satırı (ızgara en fazla 4 sütun genişliğinde). 'Otomatik', pencerenin izin verdiği kadar satırı (en fazla 5) sığdırır.",
+  "config.maxRowsPerPage.valueAuto": "Otomatik (pencereye sığdır)",
+
+  "config.section.title.previews": "Harita Önizlemeleri",
+  "config.showMapPreviews.name": "Harita Önizlemelerini Göster",
+  "config.showMapPreviews.description": "Her hedefin adının altında dünya haritasından bir kesit gösterir.",
+  "config.liveMapFallback.name": "Eksik Önizlemeleri Oluştur",
+  "config.liveMapFallback.description": "Dünya haritası verisi olmayan hedefler için (bazı mod konumları) yer tutucu yerine gerçek haritanın küçük bir görüntüsünü oluşturur.",
+  "config.previewZoom.name": "Önizleme Yakınlaştırması",
+  "config.previewZoom.description": "Dünya haritası önizlemelerinin yakınlaştırma düzeyi. 1.0, oyundaki harita ekranının ölçeğiyle aynıdır.",
+
+  "config.section.title.prices": "Bilet Fiyatları",
+  "config.showPrices.name": "Bilet Fiyatlarını Göster",
+  "config.showPrices.description": "Ücret alan hedeflerde bilet fiyatını gösterir.",
+  "config.dimUnaffordable.name": "Alınamayan Hedefleri Soluklaştır",
+  "config.dimUnaffordable.description": "Şu anda karşılayamadığınız hedefleri soluklaştırır. Seçilebilir kalırlar; ödemeyi vanilla satın alma diyaloğu yürütür.",
+
+  "config.section.title.paging": "Sayfa Gezinme",
+  "config.prevPageKeys.name": "Önceki Sayfa",
+  "config.prevPageKeys.description": "Menü açıkken önceki sayfaya geçen tuşlar/düğmeler. Klavye ok tuşları yalnızca kumandayla gezinmiyorken geçerlidir.",
+  "config.nextPageKeys.name": "Sonraki Sayfa",
+  "config.nextPageKeys.description": "Menü açıkken sonraki sayfaya geçen tuşlar/düğmeler. Klavye ok tuşları yalnızca kumandayla gezinmiyorken geçerlidir.",
+
+  "config.section.title.logging": "Günlük",
+  "config.verboseLogging.name": "Ayrıntılı Günlük",
+  "config.verboseLogging.description": "Menü/önizleme tanılarını ayrıntılı olarak SMAPI günlüğüne yazar. Yalnızca bir sorunu ayıklarken açın."
+}
