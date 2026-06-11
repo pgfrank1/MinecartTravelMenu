@@ -1,0 +1,32 @@
+{
+  "config.section.title.menu": "Menu",
+  "config.enabled.name": "Enable Grid Menu",
+  "config.enabled.description": "Replace the vanilla minecart destination list with the grid travel menu. Turn off to restore the vanilla dialogue (e.g. to rule out a conflict with another mod).",
+  "config.maxRowsPerPage.name": "Max Rows Per Page",
+  "config.maxRowsPerPage.description": "Maximum grid rows per page (the grid is up to 4 columns wide). 'Auto' fits as many rows as the window allows, up to 5.",
+  "config.maxRowsPerPage.valueAuto": "Auto (fit window)",
+
+  "config.section.title.previews": "Map Previews",
+  "config.showMapPreviews.name": "Show Map Previews",
+  "config.showMapPreviews.description": "Show a world-map snippet of each destination under its name.",
+  "config.liveMapFallback.name": "Render Missing Previews",
+  "config.liveMapFallback.description": "For destinations with no world-map data (some modded locations), render a small snapshot of the actual map instead of showing a placeholder.",
+  "config.previewZoom.name": "Preview Zoom",
+  "config.previewZoom.description": "How zoomed-in the world-map previews are. 1.0 matches the in-game map screen's own scale.",
+
+  "config.section.title.prices": "Ticket Prices",
+  "config.showPrices.name": "Show Ticket Prices",
+  "config.showPrices.description": "Show the ticket price on destinations that charge a fee.",
+  "config.dimUnaffordable.name": "Dim Unaffordable Destinations",
+  "config.dimUnaffordable.description": "Grey out destinations you can't currently afford. They stay selectable; the vanilla purchase dialogue still handles the actual payment.",
+
+  "config.section.title.paging": "Page Navigation",
+  "config.prevPageKeys.name": "Previous Page",
+  "config.prevPageKeys.description": "Keys/buttons that flip to the previous page while the menu is open. Keyboard arrow keys only apply when not navigating with a controller.",
+  "config.nextPageKeys.name": "Next Page",
+  "config.nextPageKeys.description": "Keys/buttons that flip to the next page while the menu is open. Keyboard arrow keys only apply when not navigating with a controller.",
+
+  "config.section.title.logging": "Logging",
+  "config.verboseLogging.name": "Verbose Logging",
+  "config.verboseLogging.description": "Write detailed menu/preview diagnostics to the SMAPI log. Only enable when debugging an issue."
+}
