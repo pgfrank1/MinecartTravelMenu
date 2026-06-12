@@ -54,7 +54,7 @@ namespace MinecartTravelMenu
             helper.ConsoleCommands.Add(
                 name: "mtm_unvisit",
                 documentation:
-                "Minecart Travel Menu: remove a location from the current player's visited-locations list, e.g. mtm_unvisit Custom_Ridgeside_SummitFarm. Repairs saves where versions before 1.1.0 wrongly marked previewed maps as visited while Detailed Renders was enabled.",
+                "Minecart Travel Menu: repair saves where versions before 1.1.0 wrongly marked previewed maps as visited while Detailed Renders was enabled. 'mtm_unvisit list' shows every minecart destination currently marked visited, 'mtm_unvisit all' unmarks them all (walking somewhere marks it visited again, so genuinely-frequented places restore themselves), or 'mtm_unvisit <internal location name>' unmarks one.",
                 callback: UnvisitCommand);
             helper.ConsoleCommands.Add(
                 name: "mtm_bench",
@@ -79,14 +79,64 @@ namespace MinecartTravelMenu
             }
             if (args.Length == 0)
             {
-                Monitor.Log("Usage: mtm_unvisit <internal location name>", LogLevel.Info);
+                Monitor.Log("Usage: mtm_unvisit list | all | <internal location name>", LogLevel.Info);
                 return;
             }
-            string target = args[0];
-            if (Game1.player.locationsVisited.Remove(target))
-                Monitor.Log($"Removed '{target}' from this player's visited locations.", LogLevel.Info);
+            string arg = args[0];
+
+            if (arg.Equals("list", StringComparison.OrdinalIgnoreCase) || arg.Equals("all", StringComparison.OrdinalIgnoreCase))
+            {
+                List<string> candidates = GetVisitedMinecartTargets();
+                if (candidates.Count == 0)
+                {
+                    Monitor.Log("No minecart destination locations are currently marked visited (besides your farm and where you're standing).", LogLevel.Info);
+                    return;
+                }
+                if (arg.Equals("list", StringComparison.OrdinalIgnoreCase))
+                {
+                    Monitor.Log($"{candidates.Count} minecart destination location(s) are marked visited. The pre-1.1.0 bug could only have marked these kinds of locations; only you know which you genuinely visited:", LogLevel.Info);
+                    foreach (string candidate in candidates)
+                        Monitor.Log($"  {candidate}", LogLevel.Info);
+                    Monitor.Log("Run 'mtm_unvisit all' to unmark all of them, or 'mtm_unvisit <name>' for one. Walking into a location marks it visited again.", LogLevel.Info);
+                }
+                else
+                {
+                    foreach (string candidate in candidates)
+                        Game1.player.locationsVisited.Remove(candidate);
+                    Monitor.Log($"Unmarked {candidates.Count} location(s). Anywhere you genuinely visit gets re-marked the moment you walk in, so frequented places restore themselves.", LogLevel.Info);
+                }
+                return;
+            }
+
+            if (Game1.player.locationsVisited.Remove(arg))
+                Monitor.Log($"Removed '{arg}' from this player's visited locations.", LogLevel.Info);
             else
-                Monitor.Log($"'{target}' wasn't in this player's visited locations. Note it's the internal name, e.g. Custom_Ridgeside_SummitFarm.", LogLevel.Info);
+                Monitor.Log($"'{arg}' wasn't in this player's visited locations. Note it's the internal name, e.g. Custom_Ridgeside_SummitFarm; 'mtm_unvisit list' shows candidates.", LogLevel.Info);
+        }
+
+        /// <summary>Every minecart destination location (any network) currently marked
+        /// visited for this player, excluding the farm and the player's current location
+        /// (those are certainly genuine). The visited list stores GameLocation.Name.</summary>
+        private static List<string> GetVisitedMinecartTargets()
+        {
+            var candidates = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var network in DataLoader.Minecarts(Game1.content).Values)
+            {
+                if (network?.Destinations == null)
+                    continue;
+                foreach (var destination in network.Destinations)
+                {
+                    if (string.IsNullOrWhiteSpace(destination?.TargetLocation))
+                        continue;
+                    GameLocation? location = Game1.getLocationFromName(destination.TargetLocation);
+                    string locationName = location?.Name ?? destination.TargetLocation;
+                    if (Game1.player.locationsVisited.Contains(locationName))
+                        candidates.Add(locationName);
+                }
+            }
+            candidates.Remove("Farm");
+            candidates.Remove(Game1.currentLocation.Name);
+            return candidates.ToList();
         }
 
         /// <summary>Console command: open the travel menu from anywhere (testing aid).</summary>

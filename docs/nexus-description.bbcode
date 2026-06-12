@@ -11,7 +11,7 @@ Replaces the vanilla minecart destination list with a grid travel menu: every de
 [*][b]Built carts as destinations[/b]: constructed minecart buildings (like Better Things' buildable minecart) appear as free destinations wherever you placed them, with arrival right beside the cart. Mod data can only cover fixed spots; this makes player-placed carts fully two-way.[/*]
 [*][b]Map previews[/b]: each card shows a snapshot of the destination's actual map, zoomed toward the arrival spot and marked with a bouncing arrow. A zoom slider goes from 100% (whole map) up to 600%.[/*]
 [*][b]World-map art mode[/b]: turn off "Rendered Previews Only" to show the in-game world map instead. Mods that ship world-map art (Stardew Valley Expanded, East Scarp, Ridgeside Village, Sunberry Village and more) resolve automatically, and world-map art is also the automatic fallback for maps too large to render.[/*]
-[*][b]Time-of-day tint[/b]: rendered previews of outdoor maps darken with the in-game clock and weather, so a night trip looks like night. Applied while drawing, so it costs nothing.[/*]
+[*][b]Time-of-day tint[/b]: rendered previews of outdoor maps darken with the in-game clock and weather, so a night trip looks like night; interiors get a softer version of the same light. Applied while drawing, so it costs nothing.[/*]
 [*][b]Region subtitles[/b]: a small strip over each preview names the area from the world map (for example "East Scarp" or "Ridgeside Village"). Hidden when redundant, and can be turned off.[/*]
 [*][b]Ticket prices[/b] shown on destinations that charge a fee, with unaffordable destinations greyed out. Purchases use the vanilla confirmation flow.[/*]
 [*][b]Quick paging[/b]: left/right arrow buttons with a page indicator, Left/Right arrow keys on keyboard, LB/RB on controller, and the mouse scroll wheel. Pages wrap around, and both bindings are remappable.[/*]
@@ -44,6 +44,7 @@ Install [url=https://www.nexusmods.com/stardewvalley/mods/5098]Generic Mod Confi
 [list]
 [*][b]mtm_open [network][/b]: open the travel menu from anywhere, handy for trying out settings.[/*]
 [*][b]mtm_bench [repeats][/b]: render every destination's map and report per-map time and memory, so you can check the cost on your own hardware. For reference, a mid-range PC renders 25 maps in about a quarter of a second, once per day; after that everything comes from the cache.[/*]
+[*][b]mtm_unvisit[/b]: repair tool for saves that used 1.0.x with Detailed Renders enabled, where previewing a map could wrongly mark it as visited (fixed in 1.1.0). 'mtm_unvisit list' shows every minecart destination currently marked visited, 'mtm_unvisit all' unmarks them in bulk, or pass one internal location name; places you genuinely visit are re-marked the moment you walk in.[/*]
 [/list]
 
 [size=4][b]Notes[/b][/size]
