@@ -15,6 +15,8 @@
   "config.openToFavorites.description": "이 노선에 즐겨찾기가 있으면 메뉴가 즐겨찾기 전용 보기로 열립니다. 별 버튼으로 전체 정거장으로 돌아갑니다.",
   "config.showSearchBox.name": "검색창 표시",
   "config.showSearchBox.description": "그리드 위 검색창이 입력하는 대로 목적지를 걸러냅니다(이름과 지역 라벨). 컨트롤러에서는 선택하면 화면 키보드가 열립니다.",
+  "config.includeBuiltCarts.name": "건설한 수레를 목적지로",
+  "config.includeBuiltCarts.description": "건설한 광산 수레 건물(예: Better Things의 건설형 수레)을 어디에 두었든 무료 목적지로 표시하며, 도착 지점은 수레 바로 옆입니다. 기존 목적지와 가까운 정거장은 중복을 피하기 위해 건너뜁니다.",
   "menu.youAreHere": "현재 위치",
   "menu.showFavorites": "즐겨찾기만 보기",
   "menu.showAll": "모든 정거장 보기",

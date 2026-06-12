@@ -15,6 +15,8 @@
   "config.openToFavorites.description": "When this network has any favorites, the menu opens in the favorites-only view; the star button switches back to all stops.",
   "config.showSearchBox.name": "Show Search Box",
   "config.showSearchBox.description": "Show the search field above the grid that filters destinations as you type (names and region labels). On a controller, select it to open the on-screen keyboard.",
+  "config.includeBuiltCarts.name": "Built Carts as Destinations",
+  "config.includeBuiltCarts.description": "Show constructed minecart buildings (like Better Things' buildable minecart) as free destinations wherever they were placed, with arrival right beside the cart. Stops near an existing destination are skipped to avoid duplicates.",
   "menu.youAreHere": "You are here",
   "menu.showFavorites": "Show favorites only",
   "menu.showAll": "Show all stops",

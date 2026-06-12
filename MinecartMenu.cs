@@ -68,6 +68,70 @@ namespace MinecartTravelMenu
             public bool IsCurrent;
         }
 
+        /// <summary>Append synthetic destinations for constructed buildings whose action
+        /// tiles open this minecart network (e.g. Better Things' buildable minecart).
+        /// Content packs can't know where a player placed a building, so their data only
+        /// covers fixed spots; this makes built carts ride-to-able anywhere. Stops near an
+        /// existing data destination are skipped to avoid duplicates.</summary>
+        private static void AddBuiltCartDestinations(List<MinecartDestinationData> valid, HashSet<string> seen, string networkId)
+        {
+            Utility.ForEachLocation(delegate(GameLocation loc)
+            {
+                foreach (var building in loc.buildings)
+                {
+                    if (building.daysOfConstructionLeft.Value > 0)
+                        continue;
+                    var data = building.GetData();
+                    if (data?.ActionTiles == null)
+                        continue;
+                    foreach (var actionTile in data.ActionTiles)
+                    {
+                        string[] parts = actionTile.Action?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
+                        if (parts.Length == 0 || parts[0] != "MinecartTransport")
+                            continue;
+                        string network = parts.Length > 1 ? parts[1] : "Default";
+                        if (!string.Equals(network, networkId, StringComparison.OrdinalIgnoreCase))
+                            continue;
+
+                        var arrival = new Point(building.tileX.Value + actionTile.Tile.X, building.tileY.Value + actionTile.Tile.Y + 1);
+                        bool duplicate = valid.Any(d =>
+                            (string.Equals(d.TargetLocation, loc.Name, StringComparison.OrdinalIgnoreCase)
+                             || string.Equals(d.TargetLocation, loc.NameOrUniqueName, StringComparison.OrdinalIgnoreCase))
+                            && Math.Abs(d.TargetTile.X - arrival.X) + Math.Abs(d.TargetTile.Y - arrival.Y) <= 6);
+                        if (duplicate)
+                            break;
+
+                        string id = $"{ModEntry.Instance.ModManifest.UniqueID}_Built_{loc.NameOrUniqueName}_{arrival.X}_{arrival.Y}";
+                        if (!seen.Add(id))
+                            break;
+                        string? label;
+                        try
+                        {
+                            label = loc.DisplayName;
+                        }
+                        catch
+                        {
+                            label = null;
+                        }
+                        if (string.IsNullOrWhiteSpace(label))
+                            label = loc.Name;
+                        valid.Add(new MinecartDestinationData
+                        {
+                            Id = id,
+                            DisplayName = label,
+                            TargetLocation = loc.NameOrUniqueName,
+                            TargetTile = arrival,
+                            TargetDirection = "down",
+                            Price = 0
+                        });
+                        ModEntry.DiagVerbose($"Added built-cart destination '{id}' ({label}).");
+                        break; // one stop per building
+                    }
+                }
+                return true;
+            });
+        }
+
         /// <summary>The id of the specific stop the player is boarding from, or null.
         /// The tile action's exclude hint is authoritative when it matches a destination
         /// (vanilla carts); otherwise the nearest stop targeting the current location
@@ -149,6 +213,17 @@ namespace MinecartTravelMenu
                 if (!seen.Add(destination.Id))
                     continue;
                 valid.Add(destination);
+            }
+            if (config.IncludeBuiltCarts)
+            {
+                try
+                {
+                    AddBuiltCartDestinations(valid, seen, networkId);
+                }
+                catch (Exception ex)
+                {
+                    ModEntry.Diag($"Built-cart destination scan failed: {ex}");
+                }
             }
             if (valid.Count == 0)
                 return false;

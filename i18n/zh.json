@@ -15,6 +15,8 @@
   "config.openToFavorites.description": "当该线路有收藏时，菜单以仅收藏视图打开；星形按钮可切回全部站点。",
   "config.showSearchBox.name": "显示搜索框",
   "config.showSearchBox.description": "在网格上方显示搜索框，输入即筛选目的地（匹配名称和区域标签）。手柄选中后会打开屏幕键盘。",
+  "config.includeBuiltCarts.name": "已建矿车作为目的地",
+  "config.includeBuiltCarts.description": "把建造的矿车建筑（如 Better Things 的可建造矿车）显示为免费目的地，无论放在哪里，到达点就在矿车旁边。靠近现有目的地的站点会被跳过以避免重复。",
   "menu.youAreHere": "当前位置",
   "menu.showFavorites": "仅显示收藏",
   "menu.showAll": "显示全部站点",

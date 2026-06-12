@@ -25,6 +25,7 @@ namespace MinecartTravelMenu
                     config.EnableFavorites = true;
                     config.OpenToFavorites = false;
                     config.ShowSearchBox = false;
+                    config.IncludeBuiltCarts = true;
                     config.ShowMapPreviews = true;
                     config.LiveMapFallback = true;
                     config.RenderedPreviewsOnly = true;
@@ -92,6 +93,14 @@ namespace MinecartTravelMenu
                 setValue: v => config.ShowSearchBox = v,
                 name: () => ModEntry.T("config.showSearchBox.name"),
                 tooltip: () => ModEntry.T("config.showSearchBox.description")
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.IncludeBuiltCarts,
+                setValue: v => config.IncludeBuiltCarts = v,
+                name: () => ModEntry.T("config.includeBuiltCarts.name"),
+                tooltip: () => ModEntry.T("config.includeBuiltCarts.description")
             );
 
             api.AddNumberOption(

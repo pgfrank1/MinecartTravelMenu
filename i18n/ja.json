@@ -15,6 +15,8 @@
   "config.openToFavorites.description": "この路線にお気に入りがあれば、メニューをお気に入りのみの表示で開きます。スターボタンで全停留所に戻せます。",
   "config.showSearchBox.name": "検索ボックスを表示",
   "config.showSearchBox.description": "グリッド上部の検索欄で、入力に応じて行き先を絞り込みます（名前と地域名）。コントローラーでは選択するとスクリーンキーボードが開きます。",
+  "config.includeBuiltCarts.name": "建てたトロッコを行き先に",
+  "config.includeBuiltCarts.description": "建設したトロッコの建物（Better Things の建設可能トロッコなど）を、設置場所を問わず無料の行き先として表示します。到着地点はトロッコのすぐ隣です。既存の行き先に近い停留所は重複を避けるため除外されます。",
   "menu.youAreHere": "現在地",
   "menu.showFavorites": "お気に入りのみ表示",
   "menu.showAll": "すべての停留所を表示",

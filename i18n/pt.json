@@ -15,6 +15,8 @@
   "config.openToFavorites.description": "Quando esta rede tem favoritos, o menu abre na visão só de favoritos; o botão de estrela volta para todas as paradas.",
   "config.showSearchBox.name": "Mostrar busca",
   "config.showSearchBox.description": "Mostra o campo de busca acima da grade que filtra destinos enquanto digita (nomes e rótulos de região). No controle, selecione-o para abrir o teclado na tela.",
+  "config.includeBuiltCarts.name": "Carrinhos construídos como destinos",
+  "config.includeBuiltCarts.description": "Mostra os carrinhos construídos (como o carrinho construível do Better Things) como destinos gratuitos onde quer que estejam, com chegada bem ao lado do carrinho. Paradas perto de um destino existente são puladas para evitar duplicatas.",
   "menu.youAreHere": "Você está aqui",
   "menu.showFavorites": "Só favoritos",
   "menu.showAll": "Todas as paradas",

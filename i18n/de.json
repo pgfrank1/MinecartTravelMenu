@@ -15,6 +15,8 @@
   "config.openToFavorites.description": "Hat dieses Netz Favoriten, öffnet sich das Menü in der Nur-Favoriten-Ansicht; der Sternknopf wechselt zurück zu allen Haltestellen.",
   "config.showSearchBox.name": "Suchfeld anzeigen",
   "config.showSearchBox.description": "Zeigt das Suchfeld über dem Gitter, das Ziele beim Tippen filtert (Namen und Regionsnamen). Am Controller öffnet die Auswahl die Bildschirmtastatur.",
+  "config.includeBuiltCarts.name": "Gebaute Loren als Ziele",
+  "config.includeBuiltCarts.description": "Zeigt errichtete Lorengebäude (wie die baubare Lore aus Better Things) als kostenlose Ziele, egal wo sie stehen; die Ankunft ist direkt neben der Lore. Haltestellen nahe einem vorhandenen Ziel werden übersprungen, um Duplikate zu vermeiden.",
   "menu.youAreHere": "Du bist hier",
   "menu.showFavorites": "Nur Favoriten zeigen",
   "menu.showAll": "Alle Haltestellen zeigen",

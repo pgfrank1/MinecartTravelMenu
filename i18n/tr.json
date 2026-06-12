@@ -15,6 +15,8 @@
   "config.openToFavorites.description": "Bu ağın favorileri varsa menü yalnızca favoriler görünümünde açılır; yıldız düğmesi tüm duraklara döner.",
   "config.showSearchBox.name": "Arama Kutusunu Göster",
   "config.showSearchBox.description": "Izgaranın üstündeki arama alanı yazdıkça hedefleri süzer (adlar ve bölge etiketleri). Kumandada seçince ekran klavyesi açılır.",
+  "config.includeBuiltCarts.name": "İnşa Edilen Arabalar Hedef Olsun",
+  "config.includeBuiltCarts.description": "İnşa edilen madenci arabası binalarını (Better Things'in inşa edilebilir arabası gibi) nereye yerleştirilmiş olursa olsun ücretsiz hedef olarak gösterir; varış arabanın hemen yanıdır. Mevcut bir hedefe yakın duraklar yinelenmeyi önlemek için atlanır.",
   "menu.youAreHere": "Buradasınız",
   "menu.showFavorites": "Yalnızca favoriler",
   "menu.showAll": "Tüm duraklar",

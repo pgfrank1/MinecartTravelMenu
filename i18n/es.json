@@ -15,6 +15,8 @@
   "config.openToFavorites.description": "Cuando esta red tiene favoritos, el menú se abre en la vista de solo favoritos; el botón de estrella vuelve a todas las paradas.",
   "config.showSearchBox.name": "Mostrar buscador",
   "config.showSearchBox.description": "Muestra el campo de búsqueda sobre la cuadrícula que filtra destinos al escribir (nombres y etiquetas de región). Con mando, selecciónalo para abrir el teclado en pantalla.",
+  "config.includeBuiltCarts.name": "Carros construidos como destinos",
+  "config.includeBuiltCarts.description": "Muestra los edificios de vagoneta construidos (como la vagoneta construible de Better Things) como destinos gratuitos estén donde estén, con llegada justo al lado del carro. Las paradas cercanas a un destino existente se omiten para evitar duplicados.",
   "menu.youAreHere": "Estás aquí",
   "menu.showFavorites": "Mostrar solo favoritos",
   "menu.showAll": "Mostrar todas las paradas",

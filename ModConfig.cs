@@ -30,6 +30,11 @@ namespace MinecartTravelMenu
         /// type (controllers get the on-screen keyboard).</summary>
         public bool ShowSearchBox { get; set; } = false;
 
+        /// <summary>Show constructed minecart buildings (e.g. Better Things' buildable
+        /// minecart) as free destinations wherever they were placed. Content packs can't
+        /// know where a player puts a building, so their data can't cover this; we can.</summary>
+        public bool IncludeBuiltCarts { get; set; } = true;
+
         /// <summary>Show a world-map snippet of each destination under its name.</summary>
         public bool ShowMapPreviews { get; set; } = true;
 

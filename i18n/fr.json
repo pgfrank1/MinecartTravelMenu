@@ -15,6 +15,8 @@
   "config.openToFavorites.description": "Quand ce réseau a des favoris, le menu s'ouvre dans la vue favoris uniquement ; le bouton étoile revient à tous les arrêts.",
   "config.showSearchBox.name": "Afficher la recherche",
   "config.showSearchBox.description": "Affiche le champ de recherche au-dessus de la grille qui filtre les destinations pendant la saisie (noms et libellés de région). À la manette, sélectionnez-le pour ouvrir le clavier à l'écran.",
+  "config.includeBuiltCarts.name": "Wagonnets construits comme destinations",
+  "config.includeBuiltCarts.description": "Affiche les wagonnets construits (comme celui de Better Things) comme destinations gratuites où qu'ils soient placés, avec arrivée juste à côté du wagonnet. Les arrêts proches d'une destination existante sont ignorés pour éviter les doublons.",
   "menu.youAreHere": "Vous êtes ici",
   "menu.showFavorites": "Favoris uniquement",
   "menu.showAll": "Tous les arrêts",
