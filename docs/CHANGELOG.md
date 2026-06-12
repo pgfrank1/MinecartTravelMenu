@@ -1,3 +1,11 @@
+1.1.0
+- Fixed: with Detailed Renders enabled, rendering a preview marked that map as visited in the save, which could unlock visit-gated content early (for example Integrated Minecarts' Summit Farm and Grampleton Fields stops). A new mtm_unvisit console command removes wrongly-marked locations from affected saves.
+- Favorites: right-click a stop (or press X on a controller) to star it. Favorites float to the top rows of the grid, and a star button beside the close button switches to a favorites-only view; the Open to Favorites option makes that view the default when you have favorites. Stored per save in a JSON file in the mod folder, never in the save file.
+- Search box above the grid filters destinations as you type, matching names and region labels; on a controller, selecting it opens the on-screen keyboard. Off by default; enable via Show Search Box.
+- Remember Last Destination (off by default): reopening the menu lands on the page of your last stop, and snaps to it on a controller.
+- Detailed Renders can now exclude villagers, animals and farmers via Characters in Detailed Renders, for scenery-only snapshots.
+- The time-of-day tint now also dims interior previews with a softer version of the outdoor light.
+
 1.0.1
 - The stop you're boarding from now shows as a greyed-out "You are here" card instead of being hidden, so destinations keep the same grid position no matter where you board (Show Current Stop, on by default). Vanilla hides the current stop, which shuffles the list order per location. Detection uses the cart's own exclude hint, or the nearest stop targeting your current location; with several carts in one location, only the one you're standing at greys out, so you can still ride between them.
 

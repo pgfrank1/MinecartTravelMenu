@@ -23,6 +23,8 @@ namespace MinecartTravelMenu
         private const int FooterHeight = 72;
         private const int PrevButtonId = 800;
         private const int NextButtonId = 801;
+        private const int FavoritesButtonId = 802;
+        private const int SearchBoxId = 803;
 
         private readonly GameLocation location;
         private readonly MinecartNetworkData network;
@@ -42,10 +44,19 @@ namespace MinecartTravelMenu
         private string hoverText = "";
         private int hoveredIndex = -1; // index within the current page
 
+        // favorites + search state; visibleEntries is the filtered/sorted view of entries
+        private readonly List<Entry> visibleEntries = new();
+        private bool favoritesOnly;
+        private string searchText = "";
+        private TextBox? searchBox;
+        private int headerHeight;
+
         // public fields so IClickableMenu.populateClickableComponentList picks them up
         public List<ClickableComponent> cells = new();
         public ClickableTextureComponent? prevButton;
         public ClickableTextureComponent? nextButton;
+        public ClickableTextureComponent? favoritesButton;
+        public ClickableComponent? searchBoxCC;
 
         private sealed class Entry
         {
@@ -186,8 +197,94 @@ namespace MinecartTravelMenu
                 ModEntry.Diag($"Built {entries.Count} destination previews in {stopwatch.ElapsedMilliseconds} ms ({worldMap} world-map, {rendered} rendered, {placeholder} placeholder); snapshot cache: {cacheCount} map(s), ~{cacheBytes / 1024.0 / 1024.0:F1} MB.");
             }
 
+            ModConfig menuConfig = ModEntry.Instance.Config;
+            if (menuConfig.ShowSearchBox)
+                searchBox = new TextBox(Game1.content.Load<Texture2D>("LooseSprites\\textBox"), null, Game1.smallFont, Game1.textColor);
+            favoritesOnly = menuConfig.EnableFavorites && menuConfig.OpenToFavorites && TravelDataStore.HasAnyFavorite(networkId);
+            RebuildVisibleEntries();
+
             Game1.player.Halt();
             RecalculateLayout();
+
+            if (menuConfig.RememberLastDestination && pageSize > 0)
+            {
+                string? lastId = TravelDataStore.GetLastDestination(networkId);
+                int index = lastId == null ? -1 : visibleEntries.FindIndex(e => string.Equals(e.Data.Id, lastId, StringComparison.OrdinalIgnoreCase));
+                if (index >= 0)
+                {
+                    page = index / pageSize;
+                    BuildPageComponents();
+                    if (Game1.options.SnappyMenus)
+                    {
+                        currentlySnappedComponent = getComponentWithID(index - page * pageSize) ?? currentlySnappedComponent;
+                        snapCursorToCurrentSnappedComponent();
+                    }
+                }
+            }
+        }
+
+        /// <summary>Recompute the visible list from the favorites view, the search text,
+        /// and favorites-first ordering.</summary>
+        private void RebuildVisibleEntries()
+        {
+            ModConfig config = ModEntry.Instance.Config;
+            if (!config.EnableFavorites)
+                favoritesOnly = false;
+            visibleEntries.Clear();
+            var filtered = new List<Entry>();
+            foreach (Entry entry in entries)
+            {
+                if (favoritesOnly && !TravelDataStore.IsFavorite(networkId, entry.Data.Id))
+                    continue;
+                if (searchText.Length > 0
+                    && !entry.Label.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+                    && !(entry.Preview?.Subtitle?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false))
+                    continue;
+                filtered.Add(entry);
+            }
+            if (config.EnableFavorites && !favoritesOnly)
+            {
+                // favorites float to the top rows, both groups keeping data order
+                visibleEntries.AddRange(filtered.Where(e => TravelDataStore.IsFavorite(networkId, e.Data.Id)));
+                visibleEntries.AddRange(filtered.Where(e => !TravelDataStore.IsFavorite(networkId, e.Data.Id)));
+            }
+            else
+            {
+                visibleEntries.AddRange(filtered);
+            }
+        }
+
+        private void ToggleFavoritesView()
+        {
+            favoritesOnly = !favoritesOnly;
+            page = 0;
+            Game1.playSound("shwip");
+            RebuildVisibleEntries();
+            RecalculateLayout();
+        }
+
+        private void ToggleFavorite(Entry entry)
+        {
+            int oldVisibleIndex = visibleEntries.IndexOf(entry);
+            TravelDataStore.ToggleFavorite(networkId, entry.Data.Id);
+            Game1.playSound(TravelDataStore.IsFavorite(networkId, entry.Data.Id) ? "shiny4" : "smallSelect");
+
+            // reorder live so the starred card floats to the favorites rows immediately
+            RebuildVisibleEntries();
+            RecalculateLayout();
+
+            // controller focus: follow the card to its new slot when it's still on this
+            // page; otherwise hold the current grid position so multi-starring doesn't
+            // bounce the cursor around
+            if (Game1.options.SnappyMenus && pageSize > 0 && cells.Count > 0)
+            {
+                int newIndex = visibleEntries.IndexOf(entry);
+                int targetIndex = newIndex >= 0 && newIndex / pageSize == page
+                    ? newIndex
+                    : Math.Clamp(oldVisibleIndex, page * pageSize, page * pageSize + cells.Count - 1);
+                currentlySnappedComponent = getComponentWithID(targetIndex - page * pageSize) ?? currentlySnappedComponent;
+                snapCursorToCurrentSnappedComponent();
+            }
         }
 
         /*********
@@ -200,7 +297,8 @@ namespace MinecartTravelMenu
             int uiW = Game1.uiViewport.Width;
             int uiH = Game1.uiViewport.Height;
 
-            columns = Math.Clamp(entries.Count, 1, MaxColumns);
+            columns = Math.Clamp(Math.Max(visibleEntries.Count, 1), 1, MaxColumns);
+            headerHeight = config.ShowSearchBox ? 60 : 0;
 
             // cell size scales down with the window so the menu always fits
             int availW = uiW - 96;
@@ -212,22 +310,29 @@ namespace MinecartTravelMenu
             cellHeight = 8 + labelHeight + previewHeight + priceStrip + 8;
 
             int availH = uiH - 96 - 32; // leave room for the floating scroll title
-            int maxRows = (availH - 2 * BoxPad - FooterHeight + CellGap) / (cellHeight + CellGap);
+            int maxRows = (availH - 2 * BoxPad - headerHeight - FooterHeight + CellGap) / (cellHeight + CellGap);
             int configCap = config.MaxRowsPerPage <= 0 ? AbsoluteMaxRows : Math.Clamp(config.MaxRowsPerPage, 1, AbsoluteMaxRows);
             maxRows = Math.Clamp(Math.Min(maxRows, configCap), 1, AbsoluteMaxRows);
 
-            int rowsNeeded = (entries.Count + columns - 1) / columns;
+            int rowsNeeded = Math.Max(1, (visibleEntries.Count + columns - 1) / columns);
             rowsPerPage = Math.Min(rowsNeeded, maxRows);
-            pageSize = columns * rowsPerPage;
-            pageCount = (entries.Count + pageSize - 1) / pageSize;
+            pageSize = Math.Max(1, columns * rowsPerPage);
+            pageCount = Math.Max(1, (visibleEntries.Count + pageSize - 1) / pageSize);
             page = Math.Clamp(page, 0, pageCount - 1);
             bool paged = pageCount > 1;
 
             width = 2 * BoxPad + columns * cellWidth + (columns - 1) * CellGap;
-            height = 2 * BoxPad + rowsPerPage * cellHeight + (rowsPerPage - 1) * CellGap + (paged ? FooterHeight : 0);
+            height = 2 * BoxPad + headerHeight + rowsPerPage * cellHeight + (rowsPerPage - 1) * CellGap + (paged ? FooterHeight : 0);
             Vector2 topLeft = Utility.getTopLeftPositionForCenteringOnScreen(width, height);
             xPositionOnScreen = (int)topLeft.X;
             yPositionOnScreen = Math.Max((int)topLeft.Y + 24, 72);
+
+            if (searchBox != null)
+            {
+                searchBox.X = xPositionOnScreen + BoxPad;
+                searchBox.Y = yPositionOnScreen + BoxPad - 6;
+                searchBox.Width = width - 2 * BoxPad;
+            }
 
             foreach (Entry entry in entries)
                 WrapLabel(entry);
@@ -256,7 +361,7 @@ namespace MinecartTravelMenu
         {
             cells.Clear();
             int start = page * pageSize;
-            int countOnPage = Math.Min(pageSize, entries.Count - start);
+            int countOnPage = Math.Max(0, Math.Min(pageSize, visibleEntries.Count - start));
             bool paged = pageCount > 1;
 
             for (int i = 0; i < countOnPage; i++)
@@ -265,7 +370,7 @@ namespace MinecartTravelMenu
                 int col = i % columns;
                 var bounds = new Rectangle(
                     xPositionOnScreen + BoxPad + col * (cellWidth + CellGap),
-                    yPositionOnScreen + BoxPad + row * (cellHeight + CellGap),
+                    yPositionOnScreen + BoxPad + headerHeight + row * (cellHeight + CellGap),
                     cellWidth, cellHeight);
                 bool lastRow = i + columns >= countOnPage;
                 cells.Add(new ClickableComponent(bounds, (start + i).ToString())
@@ -308,12 +413,35 @@ namespace MinecartTravelMenu
                 nextButton = null;
             }
 
+            searchBoxCC = searchBox != null
+                ? new ClickableComponent(new Rectangle(searchBox.X, searchBox.Y, searchBox.Width, 48), "search")
+                {
+                    myID = SearchBoxId,
+                    upNeighborID = ClickableComponent.SNAP_AUTOMATIC,
+                    downNeighborID = ClickableComponent.SNAP_AUTOMATIC,
+                    leftNeighborID = ClickableComponent.SNAP_AUTOMATIC,
+                    rightNeighborID = ClickableComponent.SNAP_AUTOMATIC
+                }
+                : null;
+            favoritesButton = ModEntry.Instance.Config.EnableFavorites
+                ? new ClickableTextureComponent(new Rectangle(xPositionOnScreen + width - 90, yPositionOnScreen - 8, 48, 48), Game1.objectSpriteSheet, Game1.getSourceRectForStandardTileSheet(Game1.objectSpriteSheet, 268, 16, 16), 2f)
+                {
+                    myID = FavoritesButtonId,
+                    leftNeighborID = ClickableComponent.SNAP_AUTOMATIC,
+                    downNeighborID = ClickableComponent.SNAP_AUTOMATIC,
+                    hoverText = favoritesOnly ? ModEntry.T("menu.showAll") : ModEntry.T("menu.showFavorites")
+                }
+                : null;
+
             populateClickableComponentList();
             if (Game1.options.SnappyMenus)
             {
                 int keepId = currentlySnappedComponent?.myID ?? 0;
-                bool keepArrow = keepId is PrevButtonId or NextButtonId;
-                currentlySnappedComponent = getComponentWithID(keepArrow ? keepId : 0) ?? getComponentWithID(0);
+                bool keepChrome = keepId is PrevButtonId or NextButtonId or FavoritesButtonId or SearchBoxId;
+                currentlySnappedComponent = getComponentWithID(keepChrome ? keepId : 0)
+                    ?? getComponentWithID(0)
+                    ?? (ClickableComponent?)favoritesButton
+                    ?? searchBoxCC;
                 snapCursorToCurrentSnappedComponent();
             }
         }
@@ -326,7 +454,9 @@ namespace MinecartTravelMenu
 
         public override void snapToDefaultClickableComponent()
         {
-            currentlySnappedComponent = getComponentWithID(0);
+            currentlySnappedComponent = getComponentWithID(0)
+                ?? (ClickableComponent?)favoritesButton
+                ?? searchBoxCC;
             snapCursorToCurrentSnappedComponent();
         }
 
@@ -350,6 +480,22 @@ namespace MinecartTravelMenu
             base.receiveLeftClick(x, y, playSound); // handles the upper-right close button
             if (Game1.activeClickableMenu != this)
                 return;
+            if (searchBox != null && searchBoxCC != null)
+            {
+                bool inBox = searchBoxCC.containsPoint(x, y);
+                searchBox.Selected = inBox;
+                if (inBox)
+                {
+                    if (Game1.options.gamepadControls)
+                        Game1.showTextEntry(searchBox); // on-screen keyboard for controllers
+                    return;
+                }
+            }
+            if (favoritesButton?.containsPoint(x, y) == true)
+            {
+                ToggleFavoritesView();
+                return;
+            }
             if (prevButton?.containsPoint(x, y) == true)
             {
                 ChangePage(-1);
@@ -364,7 +510,7 @@ namespace MinecartTravelMenu
             {
                 if (cell.containsPoint(x, y))
                 {
-                    Entry entry = entries[int.Parse(cell.name)];
+                    Entry entry = visibleEntries[int.Parse(cell.name)];
                     if (entry.IsCurrent)
                     {
                         Game1.playSound("cancel"); // you're already here
@@ -376,8 +522,57 @@ namespace MinecartTravelMenu
             }
         }
 
+        /// <inheritdoc />
+        public override void receiveRightClick(int x, int y, bool playSound = true)
+        {
+            if (!ModEntry.Instance.Config.EnableFavorites)
+                return;
+            foreach (ClickableComponent cell in cells)
+            {
+                if (cell.containsPoint(x, y))
+                {
+                    ToggleFavorite(visibleEntries[int.Parse(cell.name)]);
+                    return;
+                }
+            }
+        }
+
+        /// <inheritdoc />
+        public override void update(GameTime time)
+        {
+            base.update(time);
+            if (searchBox != null && (searchBox.Text ?? "") != searchText)
+            {
+                searchText = searchBox.Text ?? "";
+                page = 0;
+                RebuildVisibleEntries();
+                RecalculateLayout();
+            }
+
+            // the on-screen keyboard leaves the box Selected when it closes; release it so
+            // the caret stops and snap navigation resumes
+            if (searchBox is { Selected: true } && Game1.options.gamepadControls && Game1.textEntry == null)
+            {
+                searchBox.Selected = false;
+                if (Game1.options.SnappyMenus && searchBoxCC != null)
+                {
+                    currentlySnappedComponent = searchBoxCC;
+                    snapCursorToCurrentSnappedComponent();
+                }
+            }
+        }
+
         public override void receiveKeyPress(Keys key)
         {
+            if (searchBox?.Selected == true && !Game1.options.gamepadControls)
+            {
+                // the box owns the keyboard while selected; Escape just leaves the box.
+                // Gamepad users type through the on-screen keyboard overlay instead, so
+                // their dpad/stick navigation (which arrives as arrow keys) passes through.
+                if (key == Keys.Escape)
+                    searchBox.Selected = false;
+                return;
+            }
             // in snappy gamepad mode the dpad/stick arrive as arrow keys for cursor
             // navigation, so don't hijack those; bumpers handle paging there instead
             if (Game1.options.snappyMenus && Game1.options.gamepadControls)
@@ -401,6 +596,9 @@ namespace MinecartTravelMenu
 
         public override void receiveGamePadButton(Buttons button)
         {
+            // note: controller X is the game's right-click mapping, so favorite toggling
+            // arrives via receiveRightClick at the snapped cursor; handling X here too
+            // would double-toggle
             SButton sButton = button.ToSButton();
             if (MatchesPageKey(ModEntry.Instance.Config.NextPageKeys, sButton))
             {
@@ -437,6 +635,12 @@ namespace MinecartTravelMenu
             hoveredIndex = -1;
             prevButton?.tryHover(x, y, 0.2f);
             nextButton?.tryHover(x, y, 0.2f);
+            favoritesButton?.tryHover(x, y, 0.2f);
+            if (favoritesButton?.containsPoint(x, y) == true)
+            {
+                hoverText = favoritesButton.hoverText;
+                return;
+            }
             if (prevButton?.containsPoint(x, y) == true)
             {
                 hoverText = prevButton.hoverText;
@@ -452,7 +656,7 @@ namespace MinecartTravelMenu
                 if (!cells[i].containsPoint(x, y))
                     continue;
                 hoveredIndex = i;
-                Entry entry = entries[int.Parse(cells[i].name)];
+                Entry entry = visibleEntries[int.Parse(cells[i].name)];
                 if (entry.IsCurrent)
                     hoverText = entry.Truncated ? entry.Label + "\n" + ModEntry.T("menu.youAreHere") : ModEntry.T("menu.youAreHere");
                 else if (entry.Truncated)
@@ -471,6 +675,7 @@ namespace MinecartTravelMenu
             GameLocation here = location;
             MinecartNetworkData net = network;
 
+            TravelDataStore.SetLastDestination(networkId, destination.Id);
             Game1.playSound("smallSelect");
             exitThisMenu(playSound: false);
 
@@ -521,7 +726,7 @@ namespace MinecartTravelMenu
             for (int i = 0; i < cells.Count; i++)
             {
                 ClickableComponent cell = cells[i];
-                Entry entry = entries[start + i];
+                Entry entry = visibleEntries[start + i];
                 bool hovered = i == hoveredIndex || (Game1.options.SnappyMenus && currentlySnappedComponent == cell);
                 bool unaffordable = entry.Data.Price > 0 && Game1.player.Money < entry.Data.Price;
                 bool dim = entry.IsCurrent || (config.DimUnaffordable && unaffordable);
@@ -555,6 +760,33 @@ namespace MinecartTravelMenu
                     else if (config.ShowPrices && entry.Data.Price > 0)
                         DrawPrice(b, entry, strip, unaffordable, overlay: false);
                 }
+
+                if (config.EnableFavorites && TravelDataStore.IsFavorite(networkId, entry.Data.Id))
+                    b.Draw(Game1.objectSpriteSheet, new Vector2(cell.bounds.Right - 40, cell.bounds.Y + 8),
+                        Game1.getSourceRectForStandardTileSheet(Game1.objectSpriteSheet, 268, 16, 16),
+                        Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None, 1f);
+            }
+
+            if (visibleEntries.Count == 0)
+            {
+                string hint = Game1.parseText(favoritesOnly ? ModEntry.T("menu.noFavorites") : ModEntry.T("menu.noMatches"), Game1.smallFont, width - 2 * BoxPad - 16);
+                Vector2 hintSize = Game1.smallFont.MeasureString(hint);
+                Utility.drawTextWithShadow(b, hint, Game1.smallFont,
+                    new Vector2(xPositionOnScreen + (width - hintSize.X) / 2f, yPositionOnScreen + BoxPad + headerHeight + 32),
+                    Game1.textColor * 0.8f);
+            }
+
+            searchBox?.Draw(b);
+            if (favoritesButton != null)
+            {
+                // same parchment-button look as the close button; gold backing = favorites view active
+                IClickableMenu.drawTextureBox(b, Game1.mouseCursors, new Rectangle(384, 396, 15, 15),
+                    favoritesButton.bounds.X, favoritesButton.bounds.Y, favoritesButton.bounds.Width, favoritesButton.bounds.Height,
+                    favoritesOnly ? Color.Gold : Color.White, 3f, false);
+                b.Draw(Game1.objectSpriteSheet,
+                    new Vector2(favoritesButton.bounds.X + 8, favoritesButton.bounds.Y + 8),
+                    Game1.getSourceRectForStandardTileSheet(Game1.objectSpriteSheet, 268, 16, 16),
+                    Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None, 1f);
             }
 
             if (pageCount > 1 && prevButton != null && nextButton != null)

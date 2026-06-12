@@ -280,7 +280,13 @@ namespace MinecartTravelMenu
             int w = Math.Min(target.Width, Math.Max(1, (int)(viewW * scale)));
             int h = Math.Min(target.Height, Math.Max(1, (int)(viewH * scale)));
             var dst = new Rectangle(target.X + (target.Width - w) / 2, target.Y + (target.Height - h) / 2, w, h);
-            Color tint = outdoorMap && ModEntry.Instance.Config.TimeOfDayTint ? GetTimeOfDayTint() : Color.White;
+            Color tint = Color.White;
+            if (ModEntry.Instance.Config.TimeOfDayTint)
+            {
+                Color full = GetTimeOfDayTint();
+                // interiors get a softer dim: they're lit, but evenings still read as evening
+                tint = outdoorMap ? full : Color.Lerp(Color.White, full, 0.5f);
+            }
             b.Draw(thumbnail, dst, src, tint * alpha);
 
             var marker = new Vector2(

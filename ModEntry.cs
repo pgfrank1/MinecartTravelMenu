@@ -36,7 +36,12 @@ namespace MinecartTravelMenu
             // Tilemap thumbnails can go stale when the world changes (season art,
             // construction, save switch). They're cheap to rebuild, so clear aggressively.
             helper.Events.GameLoop.DayEnding += (_, _) => MapThumbnailCache.Clear();
-            helper.Events.GameLoop.ReturnedToTitle += (_, _) => MapThumbnailCache.Clear();
+            helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
+            {
+                MapThumbnailCache.Clear();
+                TravelDataStore.InvalidateCache();
+            };
+            helper.Events.GameLoop.SaveLoaded += (_, _) => TravelDataStore.InvalidateCache();
 
             var harmony = new Harmony(ModManifest.UniqueID);
             Patches.ApplyAll(harmony);
@@ -47,6 +52,11 @@ namespace MinecartTravelMenu
                 "Minecart Travel Menu: open the travel menu from anywhere, for testing layouts and previews without walking to a minecart. Usage: mtm_open [networkId=Default] [excludeDestinationId]",
                 callback: OpenCommand);
             helper.ConsoleCommands.Add(
+                name: "mtm_unvisit",
+                documentation:
+                "Minecart Travel Menu: remove a location from the current player's visited-locations list, e.g. mtm_unvisit Custom_Ridgeside_SummitFarm. Repairs saves where versions before 1.1.0 wrongly marked previewed maps as visited while Detailed Renders was enabled.",
+                callback: UnvisitCommand);
+            helper.ConsoleCommands.Add(
                 name: "mtm_bench",
                 documentation:
                 "Minecart Travel Menu: clear the snapshot cache, render every minecart destination's map, and report per-map time and memory. Timings include any layer-drawing mods' overhead, so results reflect the real modded install. Run on any machine to compare hardware. Usage: mtm_bench [repeats=1]",
@@ -56,6 +66,27 @@ namespace MinecartTravelMenu
         private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
         {
             GenericModConfigMenuIntegration.Register(this, Config, () => Helper.WriteConfig(Config));
+        }
+
+        /// <summary>Console command: undo wrongly-marked visited locations (see the
+        /// mtm_unvisit documentation).</summary>
+        private void UnvisitCommand(string name, string[] args)
+        {
+            if (!Context.IsWorldReady)
+            {
+                Monitor.Log("Load a save first.", LogLevel.Info);
+                return;
+            }
+            if (args.Length == 0)
+            {
+                Monitor.Log("Usage: mtm_unvisit <internal location name>", LogLevel.Info);
+                return;
+            }
+            string target = args[0];
+            if (Game1.player.locationsVisited.Remove(target))
+                Monitor.Log($"Removed '{target}' from this player's visited locations.", LogLevel.Info);
+            else
+                Monitor.Log($"'{target}' wasn't in this player's visited locations. Note it's the internal name, e.g. Custom_Ridgeside_SummitFarm.", LogLevel.Info);
         }
 
         /// <summary>Console command: open the travel menu from anywhere (testing aid).</summary>

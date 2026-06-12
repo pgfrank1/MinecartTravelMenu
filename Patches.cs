@@ -1,4 +1,5 @@
 using HarmonyLib;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
 
@@ -12,7 +13,20 @@ namespace MinecartTravelMenu
                 original: AccessTools.Method(typeof(GameLocation), nameof(GameLocation.ShowMineCartMenu)),
                 prefix: new HarmonyMethod(typeof(Patches), nameof(ShowMineCartMenu_Prefix))
             );
-            ModEntry.Diag("Patched GameLocation.ShowMineCartMenu (prefix).");
+
+            // scenery-only detailed snapshots: skip character drawing while our render
+            // has the suppression flag set (it's only ever set during that render)
+            var skipCharacters = new HarmonyMethod(typeof(Patches), nameof(SkipCharacterDraw_Prefix));
+            harmony.Patch(AccessTools.Method(typeof(GameLocation), "drawCharacters"), prefix: skipCharacters);
+            harmony.Patch(AccessTools.Method(typeof(GameLocation), "drawFarmers"), prefix: skipCharacters);
+            harmony.Patch(AccessTools.Method(typeof(FarmAnimal), nameof(FarmAnimal.draw), new[] { typeof(SpriteBatch) }), prefix: skipCharacters);
+
+            ModEntry.Diag("Patched GameLocation.ShowMineCartMenu (prefix) and character draws (scenery-only renders).");
+        }
+
+        private static bool SkipCharacterDraw_Prefix()
+        {
+            return !MapThumbnailCache.SuppressCharacterDraws;
         }
 
         /// <summary>Open the grid menu instead of the vanilla paged dialogue. Defers to

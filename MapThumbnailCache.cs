@@ -11,6 +11,10 @@ namespace MinecartTravelMenu
     /// option adds them by replaying the game's own world draw at thumbnail scale.</summary>
     internal static class MapThumbnailCache
     {
+        /// <summary>True only while a scenery-only detailed render runs; the Harmony
+        /// prefixes in <see cref="Patches"/> skip character/farmer/animal draws then.</summary>
+        internal static bool SuppressCharacterDraws;
+
         private static readonly Dictionary<string, RenderTarget2D> Cache = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Skip maps whose full-size render wouldn't fit a conservative GPU render
@@ -28,7 +32,9 @@ namespace MinecartTravelMenu
                 return null;
 
             bool detailed = ModEntry.Instance.Config.DetailedRenders;
-            string key = location.NameOrUniqueName + "|" + Game1.currentSeason + (detailed ? "|detailed" : "");
+            bool withCharacters = ModEntry.Instance.Config.DetailedRenderCharacters;
+            string key = location.NameOrUniqueName + "|" + Game1.currentSeason
+                + (detailed ? (withCharacters ? "|detailed" : "|detailed-scenery") : "");
             if (Cache.TryGetValue(key, out RenderTarget2D? cached))
             {
                 if (!cached.IsDisposed)
@@ -160,7 +166,12 @@ namespace MinecartTravelMenu
             GameLocation oldLocation = Game1.currentLocation;
             try
             {
-                Game1.currentLocation = location;
+                SuppressCharacterDraws = !ModEntry.Instance.Config.DetailedRenderCharacters;
+                // assign the backing field directly: the currentLocation property setter
+                // fires OnLocationChanged, which would permanently mark every rendered map
+                // as visited in the save (breaking PLAYER_VISITED_LOCATION-gated content)
+                // and reset weather/event-tracking state
+                Game1.game1.instanceGameLocation = location;
                 Game1.viewport = new xTile.Dimensions.Rectangle(0, 0, srcW * 4, srcH * 4);
                 Game1.mapDisplayDevice.BeginScene(batch);
 
@@ -213,8 +224,9 @@ namespace MinecartTravelMenu
             }
             finally
             {
+                SuppressCharacterDraws = false;
                 Game1.viewport = oldViewport;
-                Game1.currentLocation = oldLocation;
+                Game1.game1.instanceGameLocation = oldLocation;
             }
         }
 

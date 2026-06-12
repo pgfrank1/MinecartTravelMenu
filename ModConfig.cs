@@ -15,6 +15,21 @@ namespace MinecartTravelMenu
         /// so other carts in the same location stay rideable.</summary>
         public bool ShowCurrentDestination { get; set; } = true;
 
+        /// <summary>Reopen the menu on the page of the stop you last traveled to.</summary>
+        public bool RememberLastDestination { get; set; } = false;
+
+        /// <summary>Allow starring stops (right-click / controller X). Favorites float to
+        /// the top rows of the grid, and the star button shows a favorites-only view.</summary>
+        public bool EnableFavorites { get; set; } = true;
+
+        /// <summary>Open the menu in the favorites-only view when the network has any
+        /// favorites; the star button switches back to all stops.</summary>
+        public bool OpenToFavorites { get; set; } = false;
+
+        /// <summary>Show the search field above the grid that filters destinations as you
+        /// type (controllers get the on-screen keyboard).</summary>
+        public bool ShowSearchBox { get; set; } = false;
+
         /// <summary>Show a world-map snippet of each destination under its name.</summary>
         public bool ShowMapPreviews { get; set; } = true;
 
@@ -37,6 +52,10 @@ namespace MinecartTravelMenu
         /// characters, like a tiny screenshot, instead of bare map tiles. Costs extra
         /// time on the first render of each map per day; cache size is unchanged.</summary>
         public bool DetailedRenders { get; set; } = false;
+
+        /// <summary>Include villagers, animals and farmers in detailed snapshots.
+        /// Off = scenery-only renders.</summary>
+        public bool DetailedRenderCharacters { get; set; } = true;
 
         /// <summary>Tint rendered previews of outdoor maps with the game's current
         /// outdoor light, so night/dusk/rain trips look the part. Applied while drawing

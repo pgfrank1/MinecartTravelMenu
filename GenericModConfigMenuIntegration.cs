@@ -21,11 +21,16 @@ namespace MinecartTravelMenu
                     // must mirror the property defaults in ModConfig.cs
                     config.Enabled = true;
                     config.ShowCurrentDestination = true;
+                    config.RememberLastDestination = false;
+                    config.EnableFavorites = true;
+                    config.OpenToFavorites = false;
+                    config.ShowSearchBox = false;
                     config.ShowMapPreviews = true;
                     config.LiveMapFallback = true;
                     config.RenderedPreviewsOnly = true;
                     config.RenderedPreviewZoom = 200;
                     config.DetailedRenders = false;
+                    config.DetailedRenderCharacters = true;
                     config.TimeOfDayTint = true;
                     config.ShowRegionSubtitles = true;
                     config.PreviewZoom = 1.0f;
@@ -55,6 +60,38 @@ namespace MinecartTravelMenu
                 setValue: v => config.ShowCurrentDestination = v,
                 name: () => ModEntry.T("config.showCurrentDestination.name"),
                 tooltip: () => ModEntry.T("config.showCurrentDestination.description")
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.RememberLastDestination,
+                setValue: v => config.RememberLastDestination = v,
+                name: () => ModEntry.T("config.rememberLastDestination.name"),
+                tooltip: () => ModEntry.T("config.rememberLastDestination.description")
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.EnableFavorites,
+                setValue: v => config.EnableFavorites = v,
+                name: () => ModEntry.T("config.enableFavorites.name"),
+                tooltip: () => ModEntry.T("config.enableFavorites.description")
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.OpenToFavorites,
+                setValue: v => config.OpenToFavorites = v,
+                name: () => ModEntry.T("config.openToFavorites.name"),
+                tooltip: () => ModEntry.T("config.openToFavorites.description")
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.ShowSearchBox,
+                setValue: v => config.ShowSearchBox = v,
+                name: () => ModEntry.T("config.showSearchBox.name"),
+                tooltip: () => ModEntry.T("config.showSearchBox.description")
             );
 
             api.AddNumberOption(
@@ -113,6 +150,14 @@ namespace MinecartTravelMenu
                 setValue: v => config.DetailedRenders = v,
                 name: () => ModEntry.T("config.detailedRenders.name"),
                 tooltip: () => ModEntry.T("config.detailedRenders.description")
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.DetailedRenderCharacters,
+                setValue: v => config.DetailedRenderCharacters = v,
+                name: () => ModEntry.T("config.detailedRenderCharacters.name"),
+                tooltip: () => ModEntry.T("config.detailedRenderCharacters.description")
             );
 
             api.AddBoolOption(
