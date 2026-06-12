@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "Máx. filas por página",
   "config.maxRowsPerPage.description": "Filas máximas de la cuadrícula por página (la cuadrícula tiene hasta 4 columnas). 'Auto' ajusta tantas filas como permita la ventana, hasta 5.",
   "config.maxRowsPerPage.valueAuto": "Auto (ajustar a la ventana)",
+  "config.showCurrentDestination.name": "Mostrar parada actual",
+  "config.showCurrentDestination.description": "Muestra la parada desde la que viajas como una tarjeta atenuada en lugar de ocultarla, para que los destinos mantengan la misma posición en la cuadrícula en todas partes. Corrige la peculiaridad vanilla de que el orden cambia según dónde subas.",
+  "menu.youAreHere": "Estás aquí",
 
   "config.section.title.previews": "Vistas previas del mapa",
   "config.showMapPreviews.name": "Mostrar vistas previas del mapa",

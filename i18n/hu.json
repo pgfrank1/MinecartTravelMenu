@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "Max. sor oldalanként",
   "config.maxRowsPerPage.description": "A rács maximális sorainak száma oldalanként (a rács legfeljebb 4 oszlop széles). Az 'Auto' annyi sort jelenít meg, amennyit az ablak enged, legfeljebb 5-öt.",
   "config.maxRowsPerPage.valueAuto": "Auto (ablakhoz igazítás)",
+  "config.showCurrentDestination.name": "Jelenlegi megálló mutatása",
+  "config.showCurrentDestination.description": "A beszállási megállót elszürkített kártyaként mutatja elrejtés helyett, így a célok mindenhol ugyanott maradnak a rácsban. Javítja azt a vanilla furcsaságot, hogy a lista sorrendje a beszállás helyétől függően változik.",
+  "menu.youAreHere": "Itt vagy",
 
   "config.section.title.previews": "Térkép-előnézetek",
   "config.showMapPreviews.name": "Térkép-előnézetek megjelenítése",

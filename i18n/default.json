@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "Max Rows Per Page",
   "config.maxRowsPerPage.description": "Maximum grid rows per page (the grid is up to 4 columns wide). 'Auto' fits as many rows as the window allows, up to 5.",
   "config.maxRowsPerPage.valueAuto": "Auto (fit window)",
+  "config.showCurrentDestination.name": "Show Current Stop",
+  "config.showCurrentDestination.description": "Show the stop you're boarding from as a greyed-out card instead of hiding it, so destinations keep the same position in the grid everywhere. Fixes the vanilla quirk where the list order shifts depending on where you board.",
+  "menu.youAreHere": "You are here",
 
   "config.section.title.previews": "Map Previews",
   "config.showMapPreviews.name": "Show Map Previews",

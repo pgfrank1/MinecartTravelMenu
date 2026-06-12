@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "Sayfa Başına Maks. Satır",
   "config.maxRowsPerPage.description": "Sayfa başına en fazla ızgara satırı (ızgara en fazla 4 sütun genişliğinde). 'Otomatik', pencerenin izin verdiği kadar satırı (en fazla 5) sığdırır.",
   "config.maxRowsPerPage.valueAuto": "Otomatik (pencereye sığdır)",
+  "config.showCurrentDestination.name": "Mevcut Durağı Göster",
+  "config.showCurrentDestination.description": "Bindiğiniz durağı gizlemek yerine soluklaştırılmış bir kart olarak gösterir; böylece hedefler ızgarada her yerde aynı konumda kalır. Liste sırasının bindiğiniz yere göre değiştiği vanilla tuhaflığını düzeltir.",
+  "menu.youAreHere": "Buradasınız",
 
   "config.section.title.previews": "Harita Önizlemeleri",
   "config.showMapPreviews.name": "Harita Önizlemelerini Göster",

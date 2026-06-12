@@ -54,6 +54,53 @@ namespace MinecartTravelMenu
             public MapPreview? Preview;
             public string WrappedLabel = "";
             public bool Truncated;
+            public bool IsCurrent;
+        }
+
+        /// <summary>The id of the specific stop the player is boarding from, or null.
+        /// The tile action's exclude hint is authoritative when it matches a destination
+        /// (vanilla carts); otherwise the nearest stop targeting the current location
+        /// within a small radius (covers carts that pass no exclude-id, and keeps other
+        /// stops in the same location selectable so you can ride between them).</summary>
+        private static string? FindCurrentStopId(List<MinecartDestinationData> destinations, GameLocation location, string? excludeDestinationId)
+        {
+            if (excludeDestinationId != null)
+            {
+                foreach (MinecartDestinationData destination in destinations)
+                {
+                    if (string.Equals(destination.Id, excludeDestinationId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        ModEntry.DiagVerbose($"Current stop: '{destination.Id}' (matched the tile action's exclude hint).");
+                        return destination.Id;
+                    }
+                }
+            }
+
+            const int maxTileDistance = 15; // must be plausibly standing at the cart
+            string? bestId = null;
+            int bestDistance = int.MaxValue;
+            Point playerTile = Game1.player.TilePoint;
+            foreach (MinecartDestinationData destination in destinations)
+            {
+                if (!string.Equals(destination.TargetLocation, location.Name, StringComparison.OrdinalIgnoreCase)
+                    && !string.Equals(destination.TargetLocation, location.NameOrUniqueName, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                int distance = Math.Abs(destination.TargetTile.X - playerTile.X) + Math.Abs(destination.TargetTile.Y - playerTile.Y);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    bestId = destination.Id;
+                }
+            }
+            if (bestId != null && bestDistance <= maxTileDistance)
+            {
+                ModEntry.DiagVerbose($"Current stop: '{bestId}' (nearest stop targeting this location, {bestDistance} tile(s) from the player).");
+                return bestId;
+            }
+            ModEntry.DiagVerbose(bestId == null
+                ? "Current stop: none (no destination targets this location)."
+                : $"Current stop: none (nearest candidate '{bestId}' is {bestDistance} tile(s) away, beyond the {maxTileDistance}-tile radius).");
+            return null;
         }
 
         /// <summary>Open the grid menu if this network would show a destination list in
@@ -83,8 +130,9 @@ namespace MinecartTravelMenu
             {
                 if (string.IsNullOrWhiteSpace(destination?.Id) || string.IsNullOrWhiteSpace(destination.TargetLocation))
                     continue;
-                if (excludeDestinationId != null && string.Equals(destination.Id, excludeDestinationId, StringComparison.OrdinalIgnoreCase))
-                    continue;
+                if (!config.ShowCurrentDestination && excludeDestinationId != null
+                    && string.Equals(destination.Id, excludeDestinationId, StringComparison.OrdinalIgnoreCase))
+                    continue; // feature off = vanilla-exact behavior (exclude hint only)
                 if (!GameStateQuery.CheckConditions(destination.Condition, location))
                     continue;
                 if (!seen.Add(destination.Id))
@@ -95,11 +143,11 @@ namespace MinecartTravelMenu
                 return false;
 
             ModEntry.Diag($"Opening minecart grid menu: network '{networkId}', {valid.Count} destination(s).");
-            Game1.activeClickableMenu = new MinecartMenu(location, networkId, network, valid);
+            Game1.activeClickableMenu = new MinecartMenu(location, networkId, network, valid, excludeDestinationId);
             return true;
         }
 
-        private MinecartMenu(GameLocation location, string networkId, MinecartNetworkData network, List<MinecartDestinationData> destinations)
+        private MinecartMenu(GameLocation location, string networkId, MinecartNetworkData network, List<MinecartDestinationData> destinations, string? excludeDestinationId)
         {
             this.location = location;
             this.networkId = networkId;
@@ -108,6 +156,9 @@ namespace MinecartTravelMenu
                     ?? Game1.content.LoadString("Strings\\Locations:MineCart_ChooseDestination");
 
             bool previews = ModEntry.Instance.Config.ShowMapPreviews;
+            string? currentStopId = ModEntry.Instance.Config.ShowCurrentDestination
+                ? FindCurrentStopId(destinations, location, excludeDestinationId)
+                : null;
             var stopwatch = System.Diagnostics.Stopwatch.StartNew();
             foreach (MinecartDestinationData destination in destinations)
             {
@@ -115,7 +166,8 @@ namespace MinecartTravelMenu
                 {
                     Data = destination,
                     Label = TokenParser.ParseText(destination.DisplayName) ?? destination.TargetLocation,
-                    Preview = previews ? MapPreview.Resolve(destination) : null
+                    Preview = previews ? MapPreview.Resolve(destination) : null,
+                    IsCurrent = currentStopId != null && string.Equals(destination.Id, currentStopId, StringComparison.OrdinalIgnoreCase)
                 });
             }
             stopwatch.Stop();
@@ -312,7 +364,13 @@ namespace MinecartTravelMenu
             {
                 if (cell.containsPoint(x, y))
                 {
-                    SelectEntry(entries[int.Parse(cell.name)]);
+                    Entry entry = entries[int.Parse(cell.name)];
+                    if (entry.IsCurrent)
+                    {
+                        Game1.playSound("cancel"); // you're already here
+                        return;
+                    }
+                    SelectEntry(entry);
                     return;
                 }
             }
@@ -395,7 +453,9 @@ namespace MinecartTravelMenu
                     continue;
                 hoveredIndex = i;
                 Entry entry = entries[int.Parse(cells[i].name)];
-                if (entry.Truncated)
+                if (entry.IsCurrent)
+                    hoverText = entry.Truncated ? entry.Label + "\n" + ModEntry.T("menu.youAreHere") : ModEntry.T("menu.youAreHere");
+                else if (entry.Truncated)
                     hoverText = entry.Label;
                 break;
             }
@@ -464,7 +524,7 @@ namespace MinecartTravelMenu
                 Entry entry = entries[start + i];
                 bool hovered = i == hoveredIndex || (Game1.options.SnappyMenus && currentlySnappedComponent == cell);
                 bool unaffordable = entry.Data.Price > 0 && Game1.player.Money < entry.Data.Price;
-                bool dim = config.DimUnaffordable && unaffordable;
+                bool dim = entry.IsCurrent || (config.DimUnaffordable && unaffordable);
                 float alpha = dim ? 0.45f : 1f;
 
                 IClickableMenu.drawTextureBox(b, Game1.mouseCursors, new Rectangle(384, 396, 15, 15),
@@ -482,13 +542,18 @@ namespace MinecartTravelMenu
                     entry.Preview.Draw(b, previewRect, alpha);
                     if (config.ShowRegionSubtitles && !string.IsNullOrEmpty(entry.Preview.Subtitle))
                         DrawSubtitle(b, entry.Preview.Subtitle, previewRect, alpha);
-                    if (config.ShowPrices && entry.Data.Price > 0)
+                    if (entry.IsCurrent)
+                        DrawYouAreHere(b, previewRect);
+                    else if (config.ShowPrices && entry.Data.Price > 0)
                         DrawPrice(b, entry, previewRect, unaffordable, overlay: true);
                 }
-                else if (config.ShowPrices && entry.Data.Price > 0)
+                else
                 {
                     var strip = new Rectangle(cell.bounds.X, cell.bounds.Y + cell.bounds.Height - 36, cell.bounds.Width, 28);
-                    DrawPrice(b, entry, strip, unaffordable, overlay: false);
+                    if (entry.IsCurrent)
+                        DrawYouAreHere(b, strip);
+                    else if (config.ShowPrices && entry.Data.Price > 0)
+                        DrawPrice(b, entry, strip, unaffordable, overlay: false);
                 }
             }
 
@@ -507,6 +572,19 @@ namespace MinecartTravelMenu
             if (!string.IsNullOrEmpty(hoverText))
                 IClickableMenu.drawHoverText(b, hoverText, Game1.smallFont);
             drawMouse(b);
+        }
+
+        /// <summary>"You are here" badge across the middle of the card's preview area,
+        /// drawn at full opacity so it stays readable on the dimmed card.</summary>
+        private static void DrawYouAreHere(SpriteBatch b, Rectangle area)
+        {
+            string text = ModEntry.T("menu.youAreHere");
+            Vector2 size = Game1.smallFont.MeasureString(text);
+            var strip = new Rectangle(area.X, area.Y + (area.Height - (int)size.Y - 8) / 2, area.Width, (int)size.Y + 8);
+            b.Draw(Game1.staminaRect, strip, Color.Black * 0.5f);
+            Utility.drawTextWithShadow(b, text, Game1.smallFont,
+                new Vector2(area.X + (area.Width - size.X) / 2f, strip.Y + 4),
+                Color.Wheat);
         }
 
         /// <summary>Area label strip across the top of the preview (e.g. the world-map

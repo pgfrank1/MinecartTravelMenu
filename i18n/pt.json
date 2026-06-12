@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "Máx. de linhas por página",
   "config.maxRowsPerPage.description": "Máximo de linhas da grade por página (a grade tem até 4 colunas). 'Auto' ajusta quantas linhas a janela permitir, até 5.",
   "config.maxRowsPerPage.valueAuto": "Auto (ajustar à janela)",
+  "config.showCurrentDestination.name": "Mostrar parada atual",
+  "config.showCurrentDestination.description": "Mostra a parada de onde você embarca como um cartão acinzentado em vez de ocultá-la, para que os destinos mantenham a mesma posição na grade em qualquer lugar. Corrige a peculiaridade vanilla de a ordem mudar conforme o local de embarque.",
+  "menu.youAreHere": "Você está aqui",
 
   "config.section.title.previews": "Prévias do mapa",
   "config.showMapPreviews.name": "Mostrar prévias do mapa",

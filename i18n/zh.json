@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "每页最大行数",
   "config.maxRowsPerPage.description": "每页网格的最大行数（网格最宽 4 列）。“自动”会根据窗口大小尽量容纳行数，最多 5 行。",
   "config.maxRowsPerPage.valueAuto": "自动（适应窗口）",
+  "config.showCurrentDestination.name": "显示当前站点",
+  "config.showCurrentDestination.description": "把你乘坐的站点显示为置灰卡片而不是隐藏，让目的地在任何地方都保持相同的网格位置。修复了原版中列表顺序随乘车地点变化的问题。",
+  "menu.youAreHere": "当前位置",
 
   "config.section.title.previews": "地图预览",
   "config.showMapPreviews.name": "显示地图预览",

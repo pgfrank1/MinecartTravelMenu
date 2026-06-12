@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "페이지당 최대 행 수",
   "config.maxRowsPerPage.description": "페이지당 그리드 최대 행 수(그리드는 최대 4열). '자동'은 창 크기에 맞춰 최대 5행까지 배치합니다.",
   "config.maxRowsPerPage.valueAuto": "자동(창에 맞춤)",
+  "config.showCurrentDestination.name": "현재 정거장 표시",
+  "config.showCurrentDestination.description": "탑승 중인 정거장을 숨기는 대신 흐린 카드로 표시해, 어디서 타든 목적지가 그리드의 같은 위치를 유지합니다. 탑승 위치에 따라 목록 순서가 바뀌는 바닐라 특성을 고칩니다.",
+  "menu.youAreHere": "현재 위치",
 
   "config.section.title.previews": "지도 미리보기",
   "config.showMapPreviews.name": "지도 미리보기 표시",

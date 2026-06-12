@@ -20,6 +20,7 @@ namespace MinecartTravelMenu
                 {
                     // must mirror the property defaults in ModConfig.cs
                     config.Enabled = true;
+                    config.ShowCurrentDestination = true;
                     config.ShowMapPreviews = true;
                     config.LiveMapFallback = true;
                     config.RenderedPreviewsOnly = true;
@@ -46,6 +47,14 @@ namespace MinecartTravelMenu
                 setValue: v => config.Enabled = v,
                 name: () => ModEntry.T("config.enabled.name"),
                 tooltip: () => ModEntry.T("config.enabled.description")
+            );
+
+            api.AddBoolOption(
+                mod: mod.ModManifest,
+                getValue: () => config.ShowCurrentDestination,
+                setValue: v => config.ShowCurrentDestination = v,
+                name: () => ModEntry.T("config.showCurrentDestination.name"),
+                tooltip: () => ModEntry.T("config.showCurrentDestination.description")
             );
 
             api.AddNumberOption(

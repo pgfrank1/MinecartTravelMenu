@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "Max. Zeilen pro Seite",
   "config.maxRowsPerPage.description": "Maximale Gitterzeilen pro Seite (das Gitter ist bis zu 4 Spalten breit). 'Auto' passt so viele Zeilen ein, wie das Fenster erlaubt, höchstens 5.",
   "config.maxRowsPerPage.valueAuto": "Auto (ans Fenster anpassen)",
+  "config.showCurrentDestination.name": "Aktuelle Haltestelle anzeigen",
+  "config.showCurrentDestination.description": "Zeigt die Haltestelle, an der du einsteigst, als ausgegraute Karte statt sie auszublenden, damit die Ziele überall an derselben Position bleiben. Behebt die Vanilla-Eigenheit, dass sich die Reihenfolge je nach Einstiegsort verschiebt.",
+  "menu.youAreHere": "Du bist hier",
 
   "config.section.title.previews": "Kartenvorschau",
   "config.showMapPreviews.name": "Kartenvorschau anzeigen",

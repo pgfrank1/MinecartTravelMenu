@@ -1,6 +1,7 @@
-# Changelog
+1.0.1
+- The stop you're boarding from now shows as a greyed-out "You are here" card instead of being hidden, so destinations keep the same grid position no matter where you board (Show Current Stop, on by default). Vanilla hides the current stop, which shuffles the list order per location. Detection uses the cart's own exclude hint, or the nearest stop targeting your current location; with several carts in one location, only the one you're standing at greys out, so you can still ride between them.
 
-## 1.0.0 (2026-06-11)
+1.0.0
 Initial release.
 
 - Grid travel menu replacing the vanilla minecart destination list: up to 4x5 cards per page, sized to content and window, with live reflow on window resize.

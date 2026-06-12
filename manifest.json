@@ -1,7 +1,7 @@
 {
   "Name": "Minecart Travel Menu",
   "Author": "ringlord174",
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Description": "Replaces the minecart destination list with a grid menu showing a map preview of each destination. Controller-friendly, with quick page navigation.",
   "UniqueID": "ringlord174.MinecartTravelMenu",
   "EntryDll": "MinecartTravelMenu.dll",

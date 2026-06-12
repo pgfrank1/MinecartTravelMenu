@@ -8,6 +8,13 @@ namespace MinecartTravelMenu
         /// Off = vanilla paged dialogue (kill-switch if another mod conflicts).</summary>
         public bool Enabled { get; set; } = true;
 
+        /// <summary>Show the stop you're boarding from as a greyed-out, unselectable
+        /// card instead of hiding it, so destinations keep the same grid position no
+        /// matter where you board. Detected from the minecart's exclude hint, or the
+        /// nearest stop targeting the current location; only that one card greys out,
+        /// so other carts in the same location stay rideable.</summary>
+        public bool ShowCurrentDestination { get; set; } = true;
+
         /// <summary>Show a world-map snippet of each destination under its name.</summary>
         public bool ShowMapPreviews { get; set; } = true;
 

@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "Righe max per pagina",
   "config.maxRowsPerPage.description": "Numero massimo di righe della griglia per pagina (griglia larga fino a 4 colonne). 'Auto' adatta quante righe consente la finestra, fino a 5.",
   "config.maxRowsPerPage.valueAuto": "Auto (adatta alla finestra)",
+  "config.showCurrentDestination.name": "Mostra fermata attuale",
+  "config.showCurrentDestination.description": "Mostra la fermata da cui parti come carta oscurata invece di nasconderla, così le destinazioni mantengono la stessa posizione nella griglia ovunque. Corregge la stranezza vanilla per cui l'ordine cambia in base a dove sali.",
+  "menu.youAreHere": "Sei qui",
 
   "config.section.title.previews": "Anteprime mappa",
   "config.showMapPreviews.name": "Mostra anteprime mappa",

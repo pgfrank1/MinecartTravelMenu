@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "Lignes max. par page",
   "config.maxRowsPerPage.description": "Nombre maximal de lignes de la grille par page (grille large de 4 colonnes max.). « Auto » ajuste autant de lignes que la fenêtre le permet, jusqu'à 5.",
   "config.maxRowsPerPage.valueAuto": "Auto (adapter à la fenêtre)",
+  "config.showCurrentDestination.name": "Afficher l'arrêt actuel",
+  "config.showCurrentDestination.description": "Affiche l'arrêt de départ comme une carte grisée au lieu de la masquer, pour que les destinations gardent la même position partout. Corrige la bizarrerie vanilla où l'ordre de la liste change selon l'endroit d'embarquement.",
+  "menu.youAreHere": "Vous êtes ici",
 
   "config.section.title.previews": "Aperçus de carte",
   "config.showMapPreviews.name": "Afficher les aperçus de carte",

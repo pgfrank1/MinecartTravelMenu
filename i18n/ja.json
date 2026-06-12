@@ -5,6 +5,9 @@
   "config.maxRowsPerPage.name": "1ページの最大行数",
   "config.maxRowsPerPage.description": "1ページあたりのグリッドの最大行数（グリッドは最大4列）。「自動」はウィンドウに収まる行数（最大5行）に合わせます。",
   "config.maxRowsPerPage.valueAuto": "自動（ウィンドウに合わせる）",
+  "config.showCurrentDestination.name": "現在の停留所を表示",
+  "config.showCurrentDestination.description": "乗車中の停留所を非表示にせずグレーアウトしたカードとして表示し、どこから乗っても行き先の位置が変わらないようにします。乗る場所によって一覧の順序が変わるバニラの挙動を解消します。",
+  "menu.youAreHere": "現在地",
 
   "config.section.title.previews": "マッププレビュー",
   "config.showMapPreviews.name": "マッププレビューを表示",
