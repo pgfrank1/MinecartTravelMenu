@@ -28,6 +28,24 @@ namespace MinecartTravelMenu
                 DestinationSelectedHandlers.Add(handler);
         }
 
+        // Menu suppression: a mod can ask MTM to stand down (defer its grid menu) so it can own the
+        // minecart UI while still using MTM's rendering/data. Tracked per mod id; MTM stays
+        // suppressed while any request is active.
+        private static readonly HashSet<string> MenuSuppressors = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>True while any mod has asked MTM to stand down (see SuppressMenu on the API).</summary>
+        public static bool IsMenuSuppressed => MenuSuppressors.Count > 0;
+
+        public static void SetMenuSuppressed(string modId, bool suppress)
+        {
+            if (string.IsNullOrWhiteSpace(modId))
+                return;
+            if (suppress)
+                MenuSuppressors.Add(modId);
+            else
+                MenuSuppressors.Remove(modId);
+        }
+
         /// <summary>Let registered mods add / remove / reorder stops just before the menu shows.
         /// Mutates <paramref name="destinations"/> in place.</summary>
         public static void RaiseMenuBuilding(GameLocation location, string networkId, List<MinecartDestinationData> destinations)

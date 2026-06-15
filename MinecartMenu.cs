@@ -186,6 +186,11 @@ namespace MinecartTravelMenu
         {
             if (!ModEntry.Instance.Config.Enabled)
                 return false;
+            if (ApiHooks.IsMenuSuppressed)
+            {
+                ModEntry.Diag("Grid menu suppressed by another mod via the API; deferring.");
+                return false;
+            }
             if (Game1.player.mount != null)
                 return false;
 

@@ -32,6 +32,22 @@ namespace MinecartTravelMenu
         }
 
         /// <inheritdoc />
+        public Texture2D? GetMapThumbnail(GameLocation location, int maxEdgePixels, bool detailed, bool includeCharacters)
+        {
+            if (location == null)
+                return null;
+            try
+            {
+                return MapThumbnailCache.GetOrRender(location, maxEdgePixels, detailed, includeCharacters);
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Diag($"API GetMapThumbnail (options) failed for '{location.NameOrUniqueName}': {ex}");
+                return null;
+            }
+        }
+
+        /// <inheritdoc />
         public IMapPreview ResolveDestinationPreview(GameLocation location, Point arrivalTile, string? cardLabel = null)
         {
             // MapPreview.Resolve never throws: it returns a placeholder on any failure (and for a
@@ -93,6 +109,18 @@ namespace MinecartTravelMenu
                 ModEntry.Diag($"API OpenMenu failed for network '{networkId}': {ex}");
                 return false;
             }
+        }
+
+        /// <inheritdoc />
+        public void SuppressMenu(string requestingModId, bool suppress)
+        {
+            ApiHooks.SetMenuSuppressed(requestingModId, suppress);
+        }
+
+        /// <inheritdoc />
+        public bool IsMenuSuppressed()
+        {
+            return ApiHooks.IsMenuSuppressed;
         }
 
         /// <inheritdoc />

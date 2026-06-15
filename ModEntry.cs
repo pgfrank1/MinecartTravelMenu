@@ -68,7 +68,7 @@ namespace MinecartTravelMenu
             helper.ConsoleCommands.Add(
                 name: "mtm_api",
                 documentation:
-                "Minecart Travel Menu: exercise the public mod API against your current location and log the results, to verify the API. 'mtm_api' runs the data, thumbnail, and favorites checks; 'mtm_api draw' opens a small menu that draws a destination preview via IMapPreview.Draw; 'mtm_api open [network]' calls the API's OpenMenu; 'mtm_api hooks' toggles a demo of the OnMenuBuilding/OnDestinationSelected hooks (inject a stop + veto it).",
+                "Minecart Travel Menu: exercise the public mod API against your current location and log the results, to verify the API. 'mtm_api' runs the data, thumbnail, and favorites checks; 'mtm_api draw' opens a small menu that draws a destination preview via IMapPreview.Draw; 'mtm_api open [network]' calls the API's OpenMenu; 'mtm_api hooks' toggles a demo of the OnMenuBuilding/OnDestinationSelected hooks (inject a stop + veto it); 'mtm_api render [pixels] [detailed]' renders the current map at a chosen size; 'mtm_api suppress' toggles SuppressMenu.",
                 callback: ApiCommand);
         }
 
@@ -251,6 +251,23 @@ namespace MinecartTravelMenu
             if (args.Length > 0 && args[0].Equals("hooks", StringComparison.OrdinalIgnoreCase))
             {
                 ToggleApiHooksDemo(api);
+                return;
+            }
+            if (args.Length > 0 && args[0].Equals("render", StringComparison.OrdinalIgnoreCase))
+            {
+                int px = args.Length > 1 && int.TryParse(args[1], out int p) ? p : 2048;
+                bool detailed = args.Any(a => a.Equals("detailed", StringComparison.OrdinalIgnoreCase));
+                Texture2D? tex = api.GetMapThumbnail(here, px, detailed, true);
+                Monitor.Log(tex != null
+                    ? $"[mtm_api] GetMapThumbnail('{here.NameOrUniqueName}', maxEdge={px}, detailed={detailed}) -> {tex.Width}x{tex.Height}px."
+                    : $"[mtm_api] GetMapThumbnail('{here.NameOrUniqueName}', maxEdge={px}, detailed={detailed}) -> null (no map, or too large).", LogLevel.Info);
+                return;
+            }
+            if (args.Length > 0 && args[0].Equals("suppress", StringComparison.OrdinalIgnoreCase))
+            {
+                bool now = !api.IsMenuSuppressed();
+                api.SuppressMenu(ModManifest.UniqueID, now);
+                Monitor.Log($"[mtm_api] SuppressMenu -> {now}. {(now ? "MTM will defer now; use a cart to see vanilla / another mod's menu." : "MTM's grid menu is active again.")}", LogLevel.Info);
                 return;
             }
 

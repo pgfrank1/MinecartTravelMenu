@@ -32,6 +32,17 @@ namespace MinecartTravelMenu
         /// cache is cleared then) - call this again to get the current one.</para></summary>
         Texture2D? GetMapThumbnail(GameLocation location);
 
+        /// <summary>Like <see cref="GetMapThumbnail(GameLocation)"/>, but with explicit render
+        /// settings instead of the player's config. <paramref name="maxEdgePixels"/> caps the
+        /// texture's longest edge (clamped to 256..4096; the render is 16 px/tile, so small maps
+        /// can't exceed their native size and very large ones top out at 4096).
+        /// <paramref name="detailed"/> draws buildings/trees/objects (and characters when
+        /// <paramref name="includeCharacters"/> is true), otherwise bare tiles. Each distinct
+        /// (location, season, size, detail) combination is cached separately, so reuse a few stable
+        /// sizes rather than a per-frame-varying one. Same threading rule: call OUTSIDE an active
+        /// SpriteBatch.</summary>
+        Texture2D? GetMapThumbnail(GameLocation location, int maxEdgePixels, bool detailed, bool includeCharacters);
+
         /// <summary>Resolve the destination preview for a location and arrival tile: a world-map
         /// crop with a bouncing arrow marker, a live tilemap snapshot where there is no world-map
         /// data, an optional region subtitle, and the time-of-day tint, following the mod's config.
@@ -74,6 +85,23 @@ namespace MinecartTravelMenu
         /// menu is disabled in config, the player is mounted, or the network is unknown /
         /// locked / empty), in which case nothing opens. Needs a loaded world.</summary>
         bool OpenMenu(GameLocation location, string networkId, string? excludeDestinationId = null);
+
+        /*********
+        ** Menu ownership: let another mod provide the UI
+        *********/
+
+        /// <summary>Ask Minecart Travel Menu to stand down (or resume) so your mod can own the
+        /// minecart UI while still using MTM's rendering and data. While suppressed, MTM never opens
+        /// its grid menu (it defers, exactly as if its grid menu were disabled in config), but every
+        /// other API method keeps working. Suppression is tracked per
+        /// <paramref name="requestingModId"/> (pass your own UniqueID); MTM stays suppressed while
+        /// any mod has an active request. Typically called once when your UI integration turns on or
+        /// off.</summary>
+        void SuppressMenu(string requestingModId, bool suppress);
+
+        /// <summary>Whether MTM's grid menu is currently suppressed by any mod (see
+        /// <see cref="SuppressMenu"/>).</summary>
+        bool IsMenuSuppressed();
 
         /*********
         ** Hooks: destination injection + travel veto

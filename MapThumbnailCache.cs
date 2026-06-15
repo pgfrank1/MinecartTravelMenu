@@ -25,15 +25,27 @@ namespace MinecartTravelMenu
         /// for the rendered-preview zoom (up to 600%) so crops stay reasonably sharp.</summary>
         private const int MaxThumbPixels = 1024;
 
+        /// <summary>Render (or fetch the cached) thumbnail using the player's config. The menu and
+        /// the no-options API path use this.</summary>
         public static Texture2D? GetOrRender(GameLocation location)
+        {
+            ModConfig config = ModEntry.Instance.Config;
+            return GetOrRender(location, MaxThumbPixels, config.DetailedRenders, config.DetailedRenderCharacters);
+        }
+
+        /// <summary>Render (or fetch the cached) thumbnail with explicit settings, for the API's
+        /// render-options overload. <paramref name="maxEdgePixels"/> caps the cached texture's
+        /// longest edge (clamped to 256..4096); the source render is 16 px/tile, so small maps stay
+        /// at their native size and very large ones still top out at 4096. Each distinct
+        /// (location, season, size, detail) combination is cached separately.</summary>
+        public static Texture2D? GetOrRender(GameLocation location, int maxEdgePixels, bool detailed, bool withCharacters)
         {
             var map = location?.Map;
             if (location == null || map == null || map.Layers.Count == 0)
                 return null;
 
-            bool detailed = ModEntry.Instance.Config.DetailedRenders;
-            bool withCharacters = ModEntry.Instance.Config.DetailedRenderCharacters;
-            string key = location.NameOrUniqueName + "|" + Game1.currentSeason
+            maxEdgePixels = Math.Clamp(maxEdgePixels, 256, MaxSourcePixels);
+            string key = location.NameOrUniqueName + "|" + Game1.currentSeason + "|" + maxEdgePixels
                 + (detailed ? (withCharacters ? "|detailed" : "|detailed-scenery") : "");
             if (Cache.TryGetValue(key, out RenderTarget2D? cached))
             {
@@ -68,7 +80,7 @@ namespace MinecartTravelMenu
                 {
                     try
                     {
-                        RenderDetailed(location, srcW, srcH);
+                        RenderDetailed(location, srcW, srcH, withCharacters);
                         renderedDetailed = true;
                     }
                     catch (Exception ex)
@@ -83,7 +95,7 @@ namespace MinecartTravelMenu
                     RenderTilesOnly(location, srcW, srcH);
 
                 // downscale so the cache stays small
-                float scale = Math.Min(1f, Math.Min(MaxThumbPixels / (float)srcW, MaxThumbPixels / (float)srcH));
+                float scale = Math.Min(1f, Math.Min(maxEdgePixels / (float)srcW, maxEdgePixels / (float)srcH));
                 if (scale < 1f)
                 {
                     thumb = new RenderTarget2D(device, Math.Max(1, (int)(srcW * scale)), Math.Max(1, (int)(srcH * scale)), false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
@@ -158,7 +170,7 @@ namespace MinecartTravelMenu
         /// snapshot via a transform matrix. Game1.viewport and Game1.currentLocation are
         /// swapped for the duration because entity draw code reads them; both are restored
         /// before returning.</summary>
-        private static void RenderDetailed(GameLocation location, int srcW, int srcH)
+        private static void RenderDetailed(GameLocation location, int srcW, int srcH, bool withCharacters)
         {
             SpriteBatch batch = Game1.spriteBatch;
             Matrix matrix = Matrix.CreateScale(0.25f); // 64 px/tile world -> 16 px/tile target
@@ -166,7 +178,7 @@ namespace MinecartTravelMenu
             GameLocation oldLocation = Game1.currentLocation;
             try
             {
-                SuppressCharacterDraws = !ModEntry.Instance.Config.DetailedRenderCharacters;
+                SuppressCharacterDraws = !withCharacters;
                 // assign the backing field directly: the currentLocation property setter
                 // fires OnLocationChanged, which would permanently mark every rendered map
                 // as visited in the save (breaking PLAYER_VISITED_LOCATION-gated content)
