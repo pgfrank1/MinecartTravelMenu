@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using StardewModdingAPI;
 using StardewValley;
 using xTile.Layers;
 
@@ -15,7 +16,11 @@ namespace MinecartTravelMenu
         /// prefixes in <see cref="Patches"/> skip character/farmer/animal draws then.</summary>
         internal static bool SuppressCharacterDraws;
 
-        private static readonly Dictionary<string, RenderTarget2D> Cache = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>One cached render plus the map asset it was drawn from, so content
+        /// invalidation can drop just the snapshots whose source map changed.</summary>
+        private readonly record struct Snapshot(RenderTarget2D Texture, string? MapAsset);
+
+        private static readonly Dictionary<string, Snapshot> Cache = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Skip maps whose full-size render wouldn't fit a conservative GPU render
         /// target (16 px/tile, so 256x256 tiles). Such maps fall back to world-map art.</summary>
@@ -25,6 +30,15 @@ namespace MinecartTravelMenu
         /// for the rendered-preview zoom (up to 600%) so crops stay reasonably sharp.</summary>
         private const int MaxThumbPixels = 1024;
 
+        /// <summary>
+        /// Retrieves a cached thumbnail texture for the specified location or renders a new one if not cached.
+        /// The thumbnail is generated based on the location's map layers and current configuration settings for detail and character inclusion.
+        /// Caching is keyed by location name, season, and render detail level.
+        /// </summary>
+        /// <param name="location">The game location for which to retrieve or render a thumbnail texture.</param>
+        /// <returns>
+        /// A Texture2D representing the rendered map thumbnail, or null if the location or its map data is invalid or exceeds size limits.
+        /// </returns>
         public static Texture2D? GetOrRender(GameLocation location)
         {
             var map = location?.Map;
@@ -35,10 +49,10 @@ namespace MinecartTravelMenu
             bool withCharacters = ModEntry.Instance.Config.DetailedRenderCharacters;
             string key = location.NameOrUniqueName + "|" + Game1.currentSeason
                 + (detailed ? (withCharacters ? "|detailed" : "|detailed-scenery") : "");
-            if (Cache.TryGetValue(key, out RenderTarget2D? cached))
+            if (Cache.TryGetValue(key, out Snapshot cached))
             {
-                if (!cached.IsDisposed)
-                    return cached;
+                if (!cached.Texture.IsDisposed)
+                    return cached.Texture;
                 Cache.Remove(key);
             }
 
@@ -123,7 +137,7 @@ namespace MinecartTravelMenu
             {
                 result = full;
             }
-            Cache[key] = result;
+            Cache[key] = new Snapshot(result, location.mapPath.Value);
             stopwatch.Stop();
             ModEntry.Diag($"Rendered tilemap snapshot for '{location.NameOrUniqueName}'{(renderedDetailed ? " (detailed)" : "")}: {srcW / 16}x{srcH / 16} tiles -> {result.Width}x{result.Height}px (~{(long)result.Width * result.Height * 4 / 1024} KB) in {stopwatch.ElapsedMilliseconds} ms.");
             return result;
@@ -264,22 +278,53 @@ namespace MinecartTravelMenu
         {
             int count = 0;
             long bytes = 0;
-            foreach (RenderTarget2D target in Cache.Values)
+            foreach (Snapshot snapshot in Cache.Values)
             {
-                if (target.IsDisposed)
+                if (snapshot.Texture.IsDisposed)
                     continue;
                 count++;
-                bytes += (long)target.Width * target.Height * 4;
+                bytes += (long)snapshot.Texture.Width * snapshot.Texture.Height * 4;
             }
             return (count, bytes);
         }
 
+        /// <summary>Drop cached snapshots whose source map was just invalidated (a Content
+        /// Patcher edit, a seasonal map swap, a SMAPI reload), so the next menu open
+        /// re-renders them instead of showing stale art. Maps with no asset path can't be
+        /// matched and wait for the day-ending clear.</summary>
+        public static void InvalidateByAsset(IReadOnlySet<IAssetName> names)
+        {
+            if (Cache.Count == 0)
+                return;
+            var stale = new List<string>();
+            foreach ((string key, Snapshot snapshot) in Cache)
+            {
+                if (snapshot.MapAsset == null)
+                    continue;
+                foreach (IAssetName name in names)
+                {
+                    if (name.IsEquivalentTo(snapshot.MapAsset))
+                    {
+                        stale.Add(key);
+                        break;
+                    }
+                }
+            }
+            foreach (string key in stale)
+            {
+                if (Cache.Remove(key, out Snapshot snapshot) && !snapshot.Texture.IsDisposed)
+                    snapshot.Texture.Dispose();
+            }
+            if (stale.Count > 0)
+                ModEntry.Diag($"Evicted {stale.Count} cached map snapshot(s) after content invalidation.");
+        }
+
         public static void Clear()
         {
-            foreach (RenderTarget2D target in Cache.Values)
+            foreach (Snapshot snapshot in Cache.Values)
             {
-                if (!target.IsDisposed)
-                    target.Dispose();
+                if (!snapshot.Texture.IsDisposed)
+                    snapshot.Texture.Dispose();
             }
             Cache.Clear();
         }
