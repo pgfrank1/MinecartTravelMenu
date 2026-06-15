@@ -11,7 +11,7 @@ namespace MinecartTravelMenu
     /// world-map art centered on the destination (same composition the game's Map tab uses,
     /// so mod-provided map art resolves automatically), a rendered tilemap snapshot when the
     /// location has no Data/WorldMap entry, or a placeholder.</summary>
-    internal sealed class MapPreview
+    internal sealed class MapPreview : IMapPreview
     {
         private enum Kind { Placeholder, WorldMap, Thumbnail }
 
@@ -33,6 +33,9 @@ namespace MinecartTravelMenu
 
         internal bool IsWorldMap => kind == Kind.WorldMap;
         internal bool IsThumbnail => kind == Kind.Thumbnail;
+
+        /// <inheritdoc />
+        public bool IsPlaceholder => kind == Kind.Placeholder;
 
         /// <summary>Optional area label drawn over the preview (the world-map scroll text,
         /// or the location's display name for rendered snapshots). Null when it would just
@@ -64,47 +67,67 @@ namespace MinecartTravelMenu
         /// <summary>Resolve the best available preview for a destination. Never throws.</summary>
         public static MapPreview Resolve(MinecartDestinationData destination)
         {
+            string cardLabel = TokenParser.ParseText(destination.DisplayName) ?? destination.TargetLocation;
+            string idForLogs = string.IsNullOrEmpty(destination.Id) ? destination.TargetLocation : destination.Id;
+            GameLocation? location = Game1.getLocationFromName(destination.TargetLocation);
+            if (location == null)
+            {
+                ModEntry.Diag($"Preview '{idForLogs}': target location '{destination.TargetLocation}' not found; using placeholder.");
+                return new MapPreview(destination.TargetLocation);
+            }
+            return ResolveCore(location, destination.TargetTile, cardLabel, idForLogs);
+        }
+
+        /// <summary>Resolve the best preview for an explicit location and arrival tile, for the
+        /// public API (callers that hold a GameLocation rather than a MinecartDestinationData).
+        /// Never throws. <paramref name="cardLabel"/> is the title the caller draws beside the
+        /// preview; it is used only to drop a region subtitle that would just repeat it, so
+        /// pass null to keep every subtitle.</summary>
+        public static MapPreview Resolve(GameLocation location, Point arrivalTile, string? cardLabel = null)
+        {
+            if (location == null)
+                return new MapPreview();
+            return ResolveCore(location, arrivalTile, cardLabel ?? "", "api:" + location.NameOrUniqueName);
+        }
+
+        /// <summary>Shared resolution for both entry points: rendered snapshot, world-map art
+        /// crop, or placeholder, in config-driven order. Never throws.</summary>
+        private static MapPreview ResolveCore(GameLocation location, Point arrivalTile, string cardLabel, string idForLogs)
+        {
             try
             {
-                GameLocation? location = Game1.getLocationFromName(destination.TargetLocation);
-                if (location == null)
-                {
-                    ModEntry.Diag($"Preview '{destination.Id}': target location '{destination.TargetLocation}' not found; using placeholder.");
-                    return new MapPreview(destination.TargetLocation);
-                }
-
                 ModConfig config = ModEntry.Instance.Config;
                 if (config.RenderedPreviewsOnly)
                 {
-                    MapPreview? rendered = TryBuildThumbnailPreview(location, destination, "rendered-only mode");
+                    MapPreview? rendered = TryBuildThumbnailPreview(location, arrivalTile, cardLabel, idForLogs, "rendered-only mode");
                     if (rendered != null)
                         return rendered;
                     // map couldn't be rendered (e.g. too large), so fall back to world-map art
                 }
 
-                MapAreaPositionWithContext? position = WorldMapManager.GetPositionData(location, destination.TargetTile);
+                MapAreaPositionWithContext? position = WorldMapManager.GetPositionData(location, arrivalTile);
                 if (position.HasValue)
                 {
-                    MapPreview? preview = BuildWorldMapPreview(position.Value, destination);
+                    MapPreview? preview = BuildWorldMapPreview(position.Value, cardLabel, idForLogs);
                     if (preview != null)
                         return preview;
                 }
 
                 if (!config.RenderedPreviewsOnly && config.LiveMapFallback)
                 {
-                    MapPreview? rendered = TryBuildThumbnailPreview(location, destination, "no world-map data");
+                    MapPreview? rendered = TryBuildThumbnailPreview(location, arrivalTile, cardLabel, idForLogs, "no world-map data");
                     if (rendered != null)
                         return rendered;
                 }
 
-                ModEntry.Diag($"Preview '{destination.Id}': no usable world-map data or tilemap snapshot; using placeholder.");
-                return new MapPreview(GetLocationDisplayName(location) ?? destination.TargetLocation);
+                ModEntry.Diag($"Preview '{idForLogs}': no usable world-map data or tilemap snapshot; using placeholder.");
+                return new MapPreview(GetLocationDisplayName(location) ?? location.Name);
             }
             catch (Exception ex)
             {
-                ModEntry.Diag($"Failed to build map preview for destination '{destination.Id}': {ex}");
+                ModEntry.Diag($"Failed to build map preview for '{idForLogs}': {ex}");
             }
-            return new MapPreview(destination.TargetLocation);
+            return new MapPreview(GetLocationDisplayName(location) ?? location.Name);
         }
 
         /// <summary>The location's translated display name, or null if it has none.</summary>
@@ -123,32 +146,31 @@ namespace MinecartTravelMenu
 
         /// <summary>Trim a subtitle and drop it entirely when it would just repeat the
         /// destination card's own title.</summary>
-        private static string? NormalizeSubtitle(string? subtitle, MinecartDestinationData destination)
+        private static string? NormalizeSubtitle(string? subtitle, string cardLabel)
         {
             if (string.IsNullOrWhiteSpace(subtitle))
                 return null;
-            string cardLabel = TokenParser.ParseText(destination.DisplayName) ?? destination.TargetLocation;
             subtitle = subtitle.Trim();
-            return string.Equals(subtitle, cardLabel.Trim(), StringComparison.OrdinalIgnoreCase) ? null : subtitle;
+            return string.Equals(subtitle, (cardLabel ?? "").Trim(), StringComparison.OrdinalIgnoreCase) ? null : subtitle;
         }
 
-        private static MapPreview? TryBuildThumbnailPreview(GameLocation location, MinecartDestinationData destination, string reason)
+        private static MapPreview? TryBuildThumbnailPreview(GameLocation location, Point arrivalTile, string cardLabel, string idForLogs, string reason)
         {
             Texture2D? thumbnail = MapThumbnailCache.GetOrRender(location);
             if (thumbnail == null)
                 return null;
             var layerSize = location.Map.Layers[0].LayerSize;
             var ratio = new Vector2(
-                (destination.TargetTile.X + 0.5f) / Math.Max(1, layerSize.Width),
-                (destination.TargetTile.Y + 0.5f) / Math.Max(1, layerSize.Height));
-            ModEntry.DiagVerbose($"Preview '{destination.Id}': {reason}; using live tilemap snapshot of '{location.NameOrUniqueName}'.");
+                (arrivalTile.X + 0.5f) / Math.Max(1, layerSize.Width),
+                (arrivalTile.Y + 0.5f) / Math.Max(1, layerSize.Height));
+            ModEntry.DiagVerbose($"Preview '{idForLogs}': {reason}; using live tilemap snapshot of '{location.NameOrUniqueName}'.");
             return new MapPreview(thumbnail, ratio, location.IsOutdoors)
             {
-                Subtitle = NormalizeSubtitle(GetLocationDisplayName(location), destination)
+                Subtitle = NormalizeSubtitle(GetLocationDisplayName(location), cardLabel)
             };
         }
 
-        private static MapPreview? BuildWorldMapPreview(MapAreaPositionWithContext position, MinecartDestinationData destination)
+        private static MapPreview? BuildWorldMapPreview(MapAreaPositionWithContext position, string cardLabel, string idForLogs)
         {
             MapRegion region = position.Data.Region;
             var layers = new List<MapAreaTexture>();
@@ -177,10 +199,10 @@ namespace MinecartTravelMenu
                 return null;
 
             Vector2 marker = position.GetMapPixelPosition();
-            ModEntry.DiagVerbose($"Preview '{destination.Id}': world map region '{region.Id}', marker at {marker}.");
+            ModEntry.DiagVerbose($"Preview '{idForLogs}': world map region '{region.Id}', marker at {marker}.");
             return new MapPreview(layers, bounds, marker)
             {
-                Subtitle = NormalizeSubtitle(position.GetScrollText(), destination)
+                Subtitle = NormalizeSubtitle(position.GetScrollText(), cardLabel)
             };
         }
 

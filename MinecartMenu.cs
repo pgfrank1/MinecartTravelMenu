@@ -184,19 +184,41 @@ namespace MinecartTravelMenu
         /// warnings and messages stay intact.</summary>
         public static bool TryOpen(GameLocation location, string networkId, string? excludeDestinationId)
         {
-            ModConfig config = ModEntry.Instance.Config;
-            if (!config.Enabled)
+            if (!ModEntry.Instance.Config.Enabled)
                 return false;
             if (Game1.player.mount != null)
                 return false;
 
+            List<MinecartDestinationData>? valid = GetValidDestinations(location, networkId, excludeDestinationId, out MinecartNetworkData? network);
+            if (valid == null || network == null)
+                return false;
+
+            ModEntry.Diag($"Opening minecart grid menu: network '{networkId}', {valid.Count} destination(s).");
+            Game1.activeClickableMenu = new MinecartMenu(location, networkId, network, valid, excludeDestinationId);
+            return true;
+        }
+
+        /// <summary>The valid, display-ready destinations for a network at this location,
+        /// applying the same filtering the menu uses: the network unlock condition, per-
+        /// destination GameStateQuery conditions, id/target sanity, de-duplication, the
+        /// current-stop hide (only when ShowCurrentDestination is off and an exclude id is
+        /// given), and built-cart synthesis when enabled. Returns null when the network is
+        /// unknown, locked, or has no usable destinations. Independent of config.Enabled and
+        /// the player's mount so the public API can reuse it; needs a loaded world.</summary>
+        internal static List<MinecartDestinationData>? GetValidDestinations(GameLocation location, string networkId, string? excludeDestinationId, out MinecartNetworkData? network)
+        {
+            network = null;
+            if (location == null)
+                return null;
+            ModConfig config = ModEntry.Instance.Config;
+
             Dictionary<string, MinecartNetworkData> networks = DataLoader.Minecarts(Game1.content);
-            if (networkId == null || !networks.TryGetValue(networkId, out MinecartNetworkData? network) || network == null)
-                return false;
+            if (networkId == null || !networks.TryGetValue(networkId, out network) || network == null)
+                return null;
             if (!GameStateQuery.CheckConditions(network.UnlockCondition, location))
-                return false;
+                return null;
             if (network.Destinations == null || network.Destinations.Count == 0)
-                return false;
+                return null;
 
             // same filtering as GameLocation.ShowMineCartMenu
             var valid = new List<MinecartDestinationData>();
@@ -226,11 +248,8 @@ namespace MinecartTravelMenu
                 }
             }
             if (valid.Count == 0)
-                return false;
-
-            ModEntry.Diag($"Opening minecart grid menu: network '{networkId}', {valid.Count} destination(s).");
-            Game1.activeClickableMenu = new MinecartMenu(location, networkId, network, valid, excludeDestinationId);
-            return true;
+                return null;
+            return valid;
         }
 
         private MinecartMenu(GameLocation location, string networkId, MinecartNetworkData network, List<MinecartDestinationData> destinations, string? excludeDestinationId)

@@ -1,7 +1,11 @@
 using HarmonyLib;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.GameData.Minecarts;
+using StardewValley.Menus;
 
 namespace MinecartTravelMenu
 {
@@ -61,12 +65,23 @@ namespace MinecartTravelMenu
                 documentation:
                 "Minecart Travel Menu: clear the snapshot cache, render every minecart destination's map, and report per-map time and memory. Timings include any layer-drawing mods' overhead, so results reflect the real modded install. Run on any machine to compare hardware. Usage: mtm_bench [repeats=1]",
                 callback: BenchCommand);
+            helper.ConsoleCommands.Add(
+                name: "mtm_api",
+                documentation:
+                "Minecart Travel Menu: exercise the public mod API against your current location and log the results, to verify the API. 'mtm_api' runs the data, thumbnail, and favorites checks; 'mtm_api draw' opens a small menu that draws a destination preview via IMapPreview.Draw; 'mtm_api open [network]' calls the API's OpenMenu.",
+                callback: ApiCommand);
         }
 
         private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
         {
             GenericModConfigMenuIntegration.Register(this, Config, () => Helper.WriteConfig(Config));
         }
+
+        /// <summary>The public API other mods consume via
+        /// <c>helper.ModRegistry.GetApi&lt;IMinecartTravelMenuApi&gt;("ringlord174.MinecartTravelMenu")</c>
+        /// after GameLaunched. One shared, stateless instance. See docs/API.md.</summary>
+        private MinecartTravelMenuApi? api;
+        public override object? GetApi() => this.api ??= new MinecartTravelMenuApi();
 
         /// <summary>Console command: undo wrongly-marked visited locations (see the
         /// mtm_unvisit documentation).</summary>
@@ -204,6 +219,158 @@ namespace MinecartTravelMenu
                 var (count, bytes) = MapThumbnailCache.GetCacheStats();
                 long avgMs = rendered > 0 ? totalMs / rendered : 0;
                 Monitor.Log($"Run {run}/{repeats}: rendered {rendered} map(s) in {totalMs} ms total ({avgMs} ms avg), {skipped} skipped; cache holds {count} map(s), ~{bytes / 1024.0 / 1024.0:F1} MB.", LogLevel.Info);
+            }
+        }
+
+        /// <summary>Console command: exercise the public mod API and log the results (see the
+        /// mtm_api documentation). Calls the same instance other mods receive via GetApi, so a
+        /// green run here means the real API surface works against your live save.</summary>
+        private void ApiCommand(string name, string[] args)
+        {
+            if (!Context.IsWorldReady)
+            {
+                Monitor.Log("Load a save first.", LogLevel.Info);
+                return;
+            }
+
+            var api = (IMinecartTravelMenuApi)GetApi()!;
+            GameLocation here = Game1.currentLocation;
+
+            if (args.Length > 0 && args[0].Equals("draw", StringComparison.OrdinalIgnoreCase))
+            {
+                ApiDrawTest(api, here);
+                return;
+            }
+            if (args.Length > 0 && args[0].Equals("open", StringComparison.OrdinalIgnoreCase))
+            {
+                string openId = args.Length > 1 ? args[1] : (api.GetAvailableNetworks(here).FirstOrDefault() ?? "Default");
+                bool opened = api.OpenMenu(here, openId);
+                Monitor.Log($"[mtm_api] OpenMenu('{openId}') -> {opened}.", LogLevel.Info);
+                return;
+            }
+
+            Monitor.Log($"[mtm_api] Testing the public API at current location '{here.NameOrUniqueName}'.", LogLevel.Info);
+
+            IReadOnlyList<string> networks = api.GetAvailableNetworks(here);
+            Monitor.Log($"[mtm_api] GetAvailableNetworks: {networks.Count} -> {(networks.Count == 0 ? "(none usable here)" : string.Join(", ", networks))}", LogLevel.Info);
+
+            // probe the networks usable here, or every network in the data so the command still
+            // demonstrates GetDestinations when you are not standing at a cart
+            IEnumerable<string> probe = networks.Count > 0 ? networks : DataLoader.Minecarts(Game1.content).Keys;
+            string? sampleNetwork = null;
+            MinecartDestinationData? sampleDest = null;
+            foreach (string networkId in probe)
+            {
+                IReadOnlyList<MinecartDestinationData> dests = api.GetDestinations(here, networkId);
+                int built = dests.Count(d => d.Id != null && d.Id.StartsWith($"{ModManifest.UniqueID}_Built_", StringComparison.OrdinalIgnoreCase));
+                Monitor.Log($"[mtm_api] GetDestinations('{networkId}'): {dests.Count} stop(s){(built > 0 ? $" ({built} built-cart)" : "")}.", LogLevel.Info);
+                foreach (MinecartDestinationData d in dests.Take(5))
+                    Monitor.Log($"             {d.Id} -> {d.TargetLocation} ({d.TargetTile.X},{d.TargetTile.Y}){(d.Price > 0 ? $", {d.Price}g" : "")}", LogLevel.Info);
+                if (dests.Count > 5)
+                    Monitor.Log($"             ... and {dests.Count - 5} more.", LogLevel.Info);
+                if (sampleNetwork == null && dests.Count > 0)
+                {
+                    sampleNetwork = networkId;
+                    sampleDest = dests[0];
+                }
+            }
+
+            // GetMapThumbnail and ResolveDestinationPreview render on a cache miss; running them
+            // from a console command is safe because commands run in the update loop, not in draw.
+            Texture2D? thumb = api.GetMapThumbnail(here);
+            Monitor.Log(thumb != null
+                ? $"[mtm_api] GetMapThumbnail('{here.NameOrUniqueName}'): {thumb.Width}x{thumb.Height}px."
+                : $"[mtm_api] GetMapThumbnail('{here.NameOrUniqueName}'): null (no map, or too large to render).", LogLevel.Info);
+
+            if (sampleDest != null)
+            {
+                GameLocation? target = Game1.getLocationFromName(sampleDest.TargetLocation);
+                if (target != null)
+                {
+                    IMapPreview preview = api.ResolveDestinationPreview(target, sampleDest.TargetTile);
+                    Monitor.Log($"[mtm_api] ResolveDestinationPreview('{sampleDest.TargetLocation}'): placeholder={preview.IsPlaceholder}, subtitle={preview.Subtitle ?? "(none)"}.", LogLevel.Info);
+                }
+            }
+
+            if (sampleNetwork != null && sampleDest?.Id is string destId)
+            {
+                bool before = api.IsFavorite(sampleNetwork, destId);
+                api.ToggleFavorite(sampleNetwork, destId);
+                bool toggled = api.IsFavorite(sampleNetwork, destId);
+                api.ToggleFavorite(sampleNetwork, destId); // restore the original state
+                bool restored = api.IsFavorite(sampleNetwork, destId);
+                Monitor.Log($"[mtm_api] Favorites round-trip on '{sampleNetwork}:{destId}': {before} -> {toggled} -> {restored} (left as it started).", LogLevel.Info);
+                Monitor.Log($"[mtm_api] GetLastDestination('{sampleNetwork}'): {api.GetLastDestination(sampleNetwork) ?? "(none recorded)"}.", LogLevel.Info);
+            }
+            else
+            {
+                Monitor.Log("[mtm_api] No destinations available to test favorites / last-destination here.", LogLevel.Info);
+            }
+
+            Monitor.Log("[mtm_api] Done. Also try 'mtm_api draw' (on-screen DrawDestinationPreview) and 'mtm_api open [network]' (OpenMenu).", LogLevel.Info);
+        }
+
+        /// <summary>The 'mtm_api draw' subcommand: overlay a DrawDestinationPreview on the HUD
+        /// for a few seconds so the headline rendering method can be eyeballed in-game. Picks the
+        /// first resolvable destination reachable from here, else previews where you stand.</summary>
+        private void ApiDrawTest(IMinecartTravelMenuApi api, GameLocation here)
+        {
+            IReadOnlyList<string> networks = api.GetAvailableNetworks(here);
+            IEnumerable<string> probe = networks.Count > 0 ? networks : DataLoader.Minecarts(Game1.content).Keys;
+
+            GameLocation previewLocation = here;
+            Point previewTile = Game1.player.TilePoint;
+            string previewLabel = here.NameOrUniqueName;
+            foreach (string networkId in probe)
+            {
+                foreach (MinecartDestinationData d in api.GetDestinations(here, networkId))
+                {
+                    GameLocation? loc = Game1.getLocationFromName(d.TargetLocation);
+                    if (loc != null && loc != here)
+                    {
+                        previewLocation = loc;
+                        previewTile = d.TargetTile;
+                        previewLabel = d.TargetLocation;
+                        break;
+                    }
+                }
+                if (previewLocation != here)
+                    break;
+            }
+
+            // Resolve outside the draw loop (this may render the snapshot), then show it in a
+            // tiny menu. The menu's draw runs inside the game's own active sprite batch, which is
+            // exactly how a consumer calls IMapPreview.Draw from their menu, and sidesteps the
+            // batch-state quirks of drawing from render events.
+            IMapPreview preview = api.ResolveDestinationPreview(previewLocation, previewTile);
+            Game1.activeClickableMenu = new ApiPreviewTestMenu(preview, previewLabel);
+            Monitor.Log($"[mtm_api] Opened a preview-test menu for '{previewLabel}' (placeholder={preview.IsPlaceholder}). Press Esc to close.", LogLevel.Info);
+        }
+
+        /// <summary>A minimal menu that draws one resolved IMapPreview, so 'mtm_api draw' can show
+        /// IMapPreview.Draw working inside a real menu batch (how a consumer would use it).</summary>
+        private sealed class ApiPreviewTestMenu : IClickableMenu
+        {
+            private readonly IMapPreview preview;
+            private readonly string label;
+
+            public ApiPreviewTestMenu(IMapPreview preview, string label)
+                : base(Game1.uiViewport.Width / 2 - 220, Game1.uiViewport.Height / 2 - 170, 440, 340, showUpperRightCloseButton: true)
+            {
+                this.preview = preview;
+                this.label = label;
+            }
+
+            public override void draw(SpriteBatch b)
+            {
+                if (!Game1.options.showClearBackgrounds)
+                    b.Draw(Game1.fadeToBlackRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height), Color.Black * 0.5f);
+                drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
+                Utility.drawTextWithShadow(b, $"mtm_api: IMapPreview.Draw\n{label}", Game1.smallFont, new Vector2(xPositionOnScreen + 28, yPositionOnScreen + 24), Game1.textColor);
+                var rect = new Rectangle(xPositionOnScreen + 40, yPositionOnScreen + 96, width - 80, height - 150);
+                preview.Draw(b, rect, 1f);
+                base.draw(b);
+                drawMouse(b);
             }
         }
     }
