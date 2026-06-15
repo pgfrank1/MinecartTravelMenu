@@ -68,7 +68,7 @@ namespace MinecartTravelMenu
             helper.ConsoleCommands.Add(
                 name: "mtm_api",
                 documentation:
-                "Minecart Travel Menu: exercise the public mod API against your current location and log the results, to verify the API. 'mtm_api' runs the data, thumbnail, and favorites checks; 'mtm_api draw' opens a small menu that draws a destination preview via IMapPreview.Draw; 'mtm_api open [network]' calls the API's OpenMenu.",
+                "Minecart Travel Menu: exercise the public mod API against your current location and log the results, to verify the API. 'mtm_api' runs the data, thumbnail, and favorites checks; 'mtm_api draw' opens a small menu that draws a destination preview via IMapPreview.Draw; 'mtm_api open [network]' calls the API's OpenMenu; 'mtm_api hooks' toggles a demo of the OnMenuBuilding/OnDestinationSelected hooks (inject a stop + veto it).",
                 callback: ApiCommand);
         }
 
@@ -248,6 +248,11 @@ namespace MinecartTravelMenu
                 Monitor.Log($"[mtm_api] OpenMenu('{openId}') -> {opened}.", LogLevel.Info);
                 return;
             }
+            if (args.Length > 0 && args[0].Equals("hooks", StringComparison.OrdinalIgnoreCase))
+            {
+                ToggleApiHooksDemo(api);
+                return;
+            }
 
             Monitor.Log($"[mtm_api] Testing the public API at current location '{here.NameOrUniqueName}'.", LogLevel.Info);
 
@@ -345,6 +350,45 @@ namespace MinecartTravelMenu
             IMapPreview preview = api.ResolveDestinationPreview(previewLocation, previewTile);
             Game1.activeClickableMenu = new ApiPreviewTestMenu(preview, previewLabel);
             Monitor.Log($"[mtm_api] Opened a preview-test menu for '{previewLabel}' (placeholder={preview.IsPlaceholder}). Press Esc to close.", LogLevel.Info);
+        }
+
+        private bool demoHooksRegistered;
+        private bool demoHooksActive;
+
+        /// <summary>The 'mtm_api hooks' subcommand: register (once) and toggle a demo pair of API
+        /// hooks. OnMenuBuilding injects an "API Demo Stop"; OnDestinationSelected logs every pick
+        /// and vetoes that demo stop. Open a minecart menu to see them once toggled on.</summary>
+        private void ToggleApiHooksDemo(IMinecartTravelMenuApi api)
+        {
+            string demoId = $"{ModManifest.UniqueID}_ApiDemo";
+            if (!demoHooksRegistered)
+            {
+                demoHooksRegistered = true;
+                api.OnMenuBuilding(ctx =>
+                {
+                    if (!demoHooksActive || ctx.Destinations.Any(d => string.Equals(d.Id, demoId, StringComparison.OrdinalIgnoreCase)))
+                        return;
+                    ctx.Add(new MinecartDestinationData
+                    {
+                        Id = demoId,
+                        DisplayName = "API Demo Stop",
+                        TargetLocation = "Farm",
+                        TargetTile = new Point(64, 15),
+                        Price = 0
+                    });
+                    ModEntry.Diag($"[mtm_api hooks] OnMenuBuilding injected '{demoId}' into network '{ctx.NetworkId}' at '{ctx.Location.NameOrUniqueName}'.");
+                });
+                api.OnDestinationSelected(ctx =>
+                {
+                    if (!demoHooksActive)
+                        return true;
+                    bool veto = string.Equals(ctx.Destination.Id, demoId, StringComparison.OrdinalIgnoreCase);
+                    Monitor.Log($"[mtm_api hooks] OnDestinationSelected: '{ctx.Destination.Id}' on '{ctx.NetworkId}' -> {(veto ? "VETOED (demo)" : "allowed")}.", LogLevel.Info);
+                    return !veto;
+                });
+            }
+            demoHooksActive = !demoHooksActive;
+            Monitor.Log($"[mtm_api hooks] demo hooks {(demoHooksActive ? "ON" : "OFF")}. While ON: OnMenuBuilding injects an 'API Demo Stop' (free, to the Farm) and OnDestinationSelected vetoes it, logging every pick. Open a minecart menu to see it.", LogLevel.Info);
         }
 
         /// <summary>A minimal menu that draws one resolved IMapPreview, so 'mtm_api draw' can show

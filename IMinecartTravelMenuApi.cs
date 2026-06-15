@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -9,10 +10,11 @@ namespace MinecartTravelMenu
     /// <summary>The public API for the Minecart Travel Menu mod
     /// (<c>ringlord174.MinecartTravelMenu</c>). Other mods get an instance with
     /// <c>helper.ModRegistry.GetApi&lt;IMinecartTravelMenuApi&gt;("ringlord174.MinecartTravelMenu")</c>
-    /// after the <c>GameLaunched</c> event, copying this interface (and <see cref="IMapPreview"/>)
-    /// into their own project (SMAPI proxies the call by structural match). Every type used here
-    /// is a BCL, MonoGame, or Stardew Valley type so the proxy resolves cleanly. See
-    /// <c>docs/API.md</c> for usage notes, caveats, and the planned Phase 2 hooks.</summary>
+    /// after the <c>GameLaunched</c> event, copying this interface (and the small interfaces it
+    /// uses: <see cref="IMapPreview"/>, <see cref="IMenuBuildingContext"/>,
+    /// <see cref="IDestinationContext"/>) into their own project. SMAPI proxies the call by
+    /// structural match, so every type used here is a BCL, MonoGame, or Stardew Valley type. See
+    /// <c>docs/API.md</c> for usage notes and caveats.</summary>
     public interface IMinecartTravelMenuApi
     {
         /*********
@@ -60,7 +62,9 @@ namespace MinecartTravelMenu
         /// location's buildings, so call it when you build your UI, not every frame. Some
         /// returned entries are synthetic built-cart stops (id prefixed
         /// <c>ringlord174.MinecartTravelMenu_Built_</c>, <c>Price</c> 0) that are not in
-        /// <c>Data/Minecarts</c>.</summary>
+        /// <c>Data/Minecarts</c>. This is the canonical data view: it does NOT include stops other
+        /// mods inject through <see cref="OnMenuBuilding"/> (those are applied only when a menu is
+        /// actually built).</summary>
         IReadOnlyList<MinecartDestinationData> GetDestinations(GameLocation location, string networkId);
 
         /// <summary>Open the grid menu for a network at a location, as if the player used a
@@ -70,6 +74,26 @@ namespace MinecartTravelMenu
         /// menu is disabled in config, the player is mounted, or the network is unknown /
         /// locked / empty), in which case nothing opens. Needs a loaded world.</summary>
         bool OpenMenu(GameLocation location, string networkId, string? excludeDestinationId = null);
+
+        /*********
+        ** Hooks: destination injection + travel veto
+        *********/
+
+        /// <summary>Register a handler called every time the grid menu is built, just before it
+        /// shows, no matter who opened it (a player at a cart, or <see cref="OpenMenu"/>). Mutate
+        /// the context's destination set (<see cref="IMenuBuildingContext.Add"/> /
+        /// <see cref="IMenuBuildingContext.Remove"/>) to inject stops, hide stops, reorder, or pull
+        /// in another network's stops (the "network sharing" use case). Register once, for example
+        /// at <c>GameLaunched</c>; handlers persist for the session. A handler that throws is logged
+        /// and skipped, never breaking the menu.</summary>
+        void OnMenuBuilding(Action<IMenuBuildingContext> handler);
+
+        /// <summary>Register a handler called when the player picks a destination, before any ticket
+        /// prompt or warp. Return <c>false</c> to cancel the trip (the menu stays open); return
+        /// <c>true</c> to allow it. The first handler to return <c>false</c> wins. Register once;
+        /// handlers persist for the session. A handler that throws is logged and skipped (treated as
+        /// "allow").</summary>
+        void OnDestinationSelected(Func<IDestinationContext, bool> handler);
 
         /*********
         ** Favorites and travel state (the current player)
@@ -105,5 +129,46 @@ namespace MinecartTravelMenu
         /// <summary>True when no map art or snapshot was available and the preview is just the
         /// location's name on a blank card.</summary>
         bool IsPlaceholder { get; }
+    }
+
+    /// <summary>The mutable context passed to an <see cref="IMinecartTravelMenuApi.OnMenuBuilding"/>
+    /// handler: the location and network being shown, the current stop list, and methods to change
+    /// it. Changes apply to the menu about to open.</summary>
+    public interface IMenuBuildingContext
+    {
+        /// <summary>The location the menu is opening at (where the player boarded).</summary>
+        GameLocation Location { get; }
+
+        /// <summary>The minecart network id being shown.</summary>
+        string NetworkId { get; }
+
+        /// <summary>The stops that will be shown, in order, as they stand right now (already
+        /// filtered, and including any stops earlier handlers added). Read-only; change it with
+        /// <see cref="Add"/> / <see cref="Remove"/>.</summary>
+        IReadOnlyList<MinecartDestinationData> Destinations { get; }
+
+        /// <summary>Add a stop to the menu. Ignored if its <c>Id</c> or <c>TargetLocation</c> is
+        /// blank, or a stop with the same id is already present. Construct the
+        /// <see cref="MinecartDestinationData"/> yourself (set at least <c>Id</c>,
+        /// <c>TargetLocation</c>, <c>TargetTile</c>; <c>Price</c> 0 = free).</summary>
+        void Add(MinecartDestinationData destination);
+
+        /// <summary>Remove every stop with this id from the menu (case-insensitive). No-op if none
+        /// match.</summary>
+        void Remove(string destinationId);
+    }
+
+    /// <summary>The context passed to an <see cref="IMinecartTravelMenuApi.OnDestinationSelected"/>
+    /// handler: the trip the player just chose.</summary>
+    public interface IDestinationContext
+    {
+        /// <summary>The location the player is travelling from.</summary>
+        GameLocation Location { get; }
+
+        /// <summary>The minecart network id.</summary>
+        string NetworkId { get; }
+
+        /// <summary>The destination the player picked.</summary>
+        MinecartDestinationData Destination { get; }
     }
 }

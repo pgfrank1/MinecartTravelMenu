@@ -113,5 +113,17 @@ namespace MinecartTravelMenu
         {
             return networkId == null ? null : TravelDataStore.GetLastDestination(networkId);
         }
+
+        /// <inheritdoc />
+        public void OnMenuBuilding(Action<IMenuBuildingContext> handler)
+        {
+            ApiHooks.AddMenuBuilding(handler);
+        }
+
+        /// <inheritdoc />
+        public void OnDestinationSelected(Func<IDestinationContext, bool> handler)
+        {
+            ApiHooks.AddDestinationSelected(handler);
+        }
     }
 }

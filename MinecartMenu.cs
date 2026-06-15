@@ -193,6 +193,12 @@ namespace MinecartTravelMenu
             if (valid == null || network == null)
                 return false;
 
+            // let other mods add, hide, or reorder stops just before the menu shows (fires for any
+            // opener; not on the read-only API queries, so it can't recurse or surprise them)
+            ApiHooks.RaiseMenuBuilding(location, networkId, valid);
+            if (valid.Count == 0)
+                return false; // a hook may have removed everything
+
             ModEntry.Diag($"Opening minecart grid menu: network '{networkId}', {valid.Count} destination(s).");
             Game1.activeClickableMenu = new MinecartMenu(location, networkId, network, valid, excludeDestinationId);
             return true;
@@ -768,6 +774,12 @@ namespace MinecartTravelMenu
             MinecartDestinationData destination = entry.Data;
             GameLocation here = location;
             MinecartNetworkData net = network;
+
+            if (!ApiHooks.RaiseDestinationSelected(here, networkId, destination))
+            {
+                Game1.playSound("cancel"); // a mod vetoed this trip; stay in the menu
+                return;
+            }
 
             TravelDataStore.SetLastDestination(networkId, destination.Id);
             Game1.playSound("smallSelect");
