@@ -14,6 +14,12 @@ namespace MinecartTravelMenu
         public static ModEntry Instance = null!;
         public ModConfig Config = null!;
 
+        /// <summary>True when Sagittaeri's Smart Horses (Sagittaeri.SmartHorses) is installed. It
+        /// lets a mounted player use minecarts (it nulls the mount around ShowMineCartMenu and warps
+        /// the horse along on Player.Warped), so when it is present we open the grid for mounted
+        /// players too instead of deferring to vanilla. Set at GameLaunched.</summary>
+        public static bool SmartHorsesActive { get; private set; }
+
         /// <summary>Convenience: shorthand for translating a key.</summary>
         public static string T(string key) => Instance.Helper.Translation.Get(key);
 
@@ -74,6 +80,7 @@ namespace MinecartTravelMenu
 
         private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
         {
+            SmartHorsesActive = Helper.ModRegistry.IsLoaded("Sagittaeri.SmartHorses");
             GenericModConfigMenuIntegration.Register(this, Config, () => Helper.WriteConfig(Config));
         }
 

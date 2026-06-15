@@ -191,7 +191,9 @@ namespace MinecartTravelMenu
                 ModEntry.Diag("Grid menu suppressed by another mod via the API; deferring.");
                 return false;
             }
-            if (Game1.player.mount != null)
+            // Defer to vanilla for a mounted player, EXCEPT when Smart Horses is installed: it
+            // enables mounted minecart use and brings the horse along on warp, so we open the grid.
+            if (Game1.player.mount != null && !ModEntry.SmartHorsesActive)
                 return false;
 
             List<MinecartDestinationData>? valid = GetValidDestinations(location, networkId, excludeDestinationId, out MinecartNetworkData? network);
