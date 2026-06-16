@@ -66,6 +66,19 @@ namespace MinecartTravelMenu
         /// see <see cref="IMapPreview.IsPlaceholder"/>).</summary>
         IMapPreview ResolveDestinationPreview(GameLocation location, Point arrivalTile, string? cardLabel = null);
 
+        /// <summary>Create a resolved destination card (MTM's tile) for mods that draw their own menu
+        /// with a SpriteBatch: draw the standard tile via <see cref="IDestinationCard.Draw"/>, or each
+        /// element into your own rectangles via the card's <c>Draw*</c> methods for a fully custom
+        /// layout (any size, text anywhere). Resolving renders the preview, so call this OUTSIDE an
+        /// active SpriteBatch. <paramref name="networkId"/> is used only for the card's
+        /// <see cref="IDestinationCard.IsFavorite"/>. Null if the destination has no usable location.</summary>
+        IDestinationCard? CreateDestinationCard(string networkId, MinecartDestinationData destination);
+
+        /// <summary>The sprite (texture + source rect) MTM uses for the favorite star, as a
+        /// <c>Tuple&lt;Texture2D, Rectangle&gt;</c> bindable to a StardewUI <c>&lt;image sprite&gt;</c>,
+        /// for declarative UIs that want to match MTM's badge. Null if unavailable.</summary>
+        Tuple<Texture2D, Rectangle>? GetFavoriteStarSprite();
+
         /*********
         ** Query data + open the menu
         *********/
@@ -167,6 +180,54 @@ namespace MinecartTravelMenu
         /// <summary>True when no map art or snapshot was available and the preview is just the
         /// location's name on a blank card.</summary>
         bool IsPlaceholder { get; }
+    }
+
+    /// <summary>A resolved destination card (MTM's tile), from
+    /// <see cref="IMinecartTravelMenuApi.CreateDestinationCard"/>. Resolve once outside the draw
+    /// loop, then either call <see cref="Draw"/> for MTM's standard tile, or call the per-element
+    /// <c>Draw*</c> methods into your own rectangles for a fully custom layout. All <c>Draw*</c>
+    /// methods are safe inside an active SpriteBatch (they only blit resolved art). Declarative /
+    /// StardewUI mods cannot call the Draw methods - use the read properties plus
+    /// <see cref="IMinecartTravelMenuApi.GetDestinationThumbnail"/> and
+    /// <see cref="IMinecartTravelMenuApi.GetFavoriteStarSprite"/> instead.</summary>
+    public interface IDestinationCard
+    {
+        /// <summary>The destination's display name.</summary>
+        string Label { get; }
+
+        /// <summary>The area/region label (world-map scroll text, or location display name), or null.</summary>
+        string? Subtitle { get; }
+
+        /// <summary>The ticket price (0 = free).</summary>
+        int Price { get; }
+
+        /// <summary>Whether the current player has favorited this stop on its network.</summary>
+        bool IsFavorite { get; }
+
+        /// <summary>The already-resolved map preview; draw via this or <see cref="DrawPreview"/>.</summary>
+        IMapPreview Preview { get; }
+
+        /// <summary>Draw the parchment background into <paramref name="area"/> (optionally hover-lit).</summary>
+        void DrawBackground(SpriteBatch spriteBatch, Rectangle area, bool hovered = false, float alpha = 1f);
+
+        /// <summary>Draw the label, wrapped/truncated and centered, into <paramref name="area"/>.</summary>
+        void DrawLabel(SpriteBatch spriteBatch, Rectangle area, float alpha = 1f);
+
+        /// <summary>Draw the map preview (marker, fallback, tint, subtitle) into <paramref name="area"/>.</summary>
+        void DrawPreview(SpriteBatch spriteBatch, Rectangle area, float alpha = 1f);
+
+        /// <summary>Draw the ticket price as a bottom overlay strip in <paramref name="area"/>.</summary>
+        void DrawPrice(SpriteBatch spriteBatch, Rectangle area, bool unaffordable = false, float alpha = 1f);
+
+        /// <summary>Draw the "you are here" badge across <paramref name="area"/>.</summary>
+        void DrawYouAreHere(SpriteBatch spriteBatch, Rectangle area, float alpha = 1f);
+
+        /// <summary>Draw the favorite star, scaled to fill <paramref name="area"/>'s width.</summary>
+        void DrawFavoriteStar(SpriteBatch spriteBatch, Rectangle area, float alpha = 1f);
+
+        /// <summary>Draw MTM's standard tile composition into <paramref name="bounds"/> (background,
+        /// label, preview, price, star). Use the per-element methods for a custom layout instead.</summary>
+        void Draw(SpriteBatch spriteBatch, Rectangle bounds, bool hovered = false, float alpha = 1f);
     }
 
     /// <summary>The mutable context passed to an <see cref="IMinecartTravelMenuApi.OnMenuBuilding"/>

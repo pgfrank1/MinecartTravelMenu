@@ -76,6 +76,39 @@ namespace MinecartTravelMenu
         }
 
         /// <inheritdoc />
+        public IDestinationCard? CreateDestinationCard(string networkId, MinecartDestinationData destination)
+        {
+            if (destination == null || string.IsNullOrWhiteSpace(destination.TargetLocation))
+                return null;
+            try
+            {
+                // resolves (and renders) the preview now, outside the draw loop
+                MapPreview preview = MapPreview.Resolve(destination);
+                return new DestinationCard(networkId, destination, preview);
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Diag($"API CreateDestinationCard failed for '{destination.Id}': {ex}");
+                return null;
+            }
+        }
+
+        /// <inheritdoc />
+        public Tuple<Texture2D, Rectangle>? GetFavoriteStarSprite()
+        {
+            try
+            {
+                var (texture, source) = DestinationCardRenderer.FavoriteStarSprite();
+                return Tuple.Create(texture, source);
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Diag($"API GetFavoriteStarSprite failed: {ex}");
+                return null;
+            }
+        }
+
+        /// <inheritdoc />
         public IMapPreview ResolveDestinationPreview(GameLocation location, Point arrivalTile, string? cardLabel = null)
         {
             // MapPreview.Resolve never throws: it returns a placeholder on any failure (and for a

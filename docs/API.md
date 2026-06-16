@@ -69,6 +69,8 @@ public interface IMinecartTravelMenuApi
     Texture2D? GetMapThumbnail(GameLocation location, int maxEdgePixels, bool detailed, bool includeCharacters);
     Tuple<Texture2D, Rectangle>? GetDestinationThumbnail(GameLocation location, Point arrivalTile, float zoom = 2f);
     IMapPreview ResolveDestinationPreview(GameLocation location, Point arrivalTile, string? cardLabel = null);
+    IDestinationCard? CreateDestinationCard(string networkId, MinecartDestinationData destination);
+    Tuple<Texture2D, Rectangle>? GetFavoriteStarSprite();
 
     // Query data + open the menu
     IReadOnlyList<string> GetAvailableNetworks(GameLocation location);
@@ -94,6 +96,23 @@ public interface IMapPreview
     void Draw(SpriteBatch spriteBatch, Rectangle target, float alpha = 1f); // safe inside draw
     string? Subtitle { get; }
     bool IsPlaceholder { get; }
+}
+
+public interface IDestinationCard   // raw-draw mods: resolve outside draw, draw inside a batch
+{
+    string Label { get; }
+    string? Subtitle { get; }
+    int Price { get; }
+    bool IsFavorite { get; }
+    IMapPreview Preview { get; }
+    // per-element draws (full layout: pass any rectangle); all safe inside an active SpriteBatch:
+    void DrawBackground(SpriteBatch b, Rectangle area, bool hovered = false, float alpha = 1f);
+    void DrawLabel(SpriteBatch b, Rectangle area, float alpha = 1f);
+    void DrawPreview(SpriteBatch b, Rectangle area, float alpha = 1f);
+    void DrawPrice(SpriteBatch b, Rectangle area, bool unaffordable = false, float alpha = 1f);
+    void DrawYouAreHere(SpriteBatch b, Rectangle area, float alpha = 1f);
+    void DrawFavoriteStar(SpriteBatch b, Rectangle area, float alpha = 1f);
+    void Draw(SpriteBatch b, Rectangle bounds, bool hovered = false, float alpha = 1f); // standard tile
 }
 
 public interface IMenuBuildingContext
@@ -168,6 +187,33 @@ keeps working**, so your menu can call `GetDestinations` for MTM's filtering and
 `ResolveDestinationPreview` / `GetMapThumbnail` for the maps. Call it again with `false` to
 hand the menu back. Suppression is tracked per mod id, so multiple mods coordinate cleanly and
 MTM stays suppressed while any request is active.
+
+## Destination cards (replicate MTM's tile)
+
+To draw MTM's whole tile (background + label + preview + price + badges), or compose it with your
+own dimensions and element placement, use a destination card. Resolve it outside the draw loop,
+then draw it in yours.
+
+```csharp
+// outside draw (resolves the preview):
+IDestinationCard card = mtm.CreateDestinationCard(networkId, destination);
+
+// inside your draw, in an active SpriteBatch - either MTM's standard tile into your bounds:
+card.Draw(spriteBatch, bounds);
+
+// ...or full custom layout: call each element into rectangles you choose (text anywhere, etc.):
+card.DrawBackground(spriteBatch, bounds);
+card.DrawPreview(spriteBatch, new Rectangle(bounds.X + 8, bounds.Y + 8, bounds.Width - 16, 120));
+card.DrawLabel(spriteBatch, new Rectangle(bounds.X, bounds.Bottom - 40, bounds.Width, 36));
+if (card.Price > 0)    card.DrawPrice(spriteBatch, previewArea);
+if (card.IsFavorite)   card.DrawFavoriteStar(spriteBatch, new Rectangle(bounds.Right - 40, bounds.Y + 8, 32, 32));
+```
+
+The `Draw*` methods only blit already-resolved art, so they are safe inside a batch;
+`CreateDestinationCard` resolves the preview, so call it outside the draw loop. **Declarative /
+StardewUI mods** can't call `Draw*` (the framework owns drawing): use the card's read properties
+(`Label`, `Price`, `IsFavorite`, `Subtitle`) plus `GetDestinationThumbnail` for the map and
+`GetFavoriteStarSprite` for the star, composed in your own widgets.
 
 ## Injecting and vetoing stops (network sharing)
 

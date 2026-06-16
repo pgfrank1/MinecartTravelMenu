@@ -845,39 +845,31 @@ namespace MinecartTravelMenu
                 bool dim = entry.IsCurrent || (config.DimUnaffordable && unaffordable);
                 float alpha = dim ? 0.45f : 1f;
 
-                IClickableMenu.drawTextureBox(b, Game1.mouseCursors, new Rectangle(384, 396, 15, 15),
-                    cell.bounds.X, cell.bounds.Y, cell.bounds.Width, cell.bounds.Height,
-                    (hovered ? Color.Wheat : Color.White) * (dim ? 0.6f : 1f), 4f, false);
+                DestinationCardRenderer.DrawBackground(b, cell.bounds, hovered, dim);
 
-                Vector2 labelSize = Game1.smallFont.MeasureString(entry.WrappedLabel);
-                Utility.drawTextWithShadow(b, entry.WrappedLabel, Game1.smallFont,
-                    new Vector2(cell.bounds.X + (cell.bounds.Width - labelSize.X) / 2f, cell.bounds.Y + 8 + (labelHeight - labelSize.Y) / 2f),
-                    Game1.textColor * alpha);
+                DestinationCardRenderer.DrawLabel(b, entry.Label,
+                    new Rectangle(cell.bounds.X, cell.bounds.Y + 8, cell.bounds.Width, labelHeight), alpha);
 
                 if (config.ShowMapPreviews && entry.Preview != null)
                 {
                     var previewRect = new Rectangle(cell.bounds.X + 12, cell.bounds.Y + 8 + labelHeight, cell.bounds.Width - 24, previewHeight);
-                    entry.Preview.Draw(b, previewRect, alpha);
-                    if (config.ShowRegionSubtitles && !string.IsNullOrEmpty(entry.Preview.Subtitle))
-                        DrawSubtitle(b, entry.Preview.Subtitle, previewRect, alpha);
+                    DestinationCardRenderer.DrawPreview(b, entry.Preview, previewRect, config.ShowRegionSubtitles, alpha);
                     if (entry.IsCurrent)
-                        DrawYouAreHere(b, previewRect);
+                        DestinationCardRenderer.DrawYouAreHere(b, previewRect);
                     else if (config.ShowPrices && entry.Data.Price > 0)
-                        DrawPrice(b, entry, previewRect, unaffordable, overlay: true);
+                        DestinationCardRenderer.DrawPrice(b, entry.Data.Price, previewRect, unaffordable, overlay: true);
                 }
                 else
                 {
                     var strip = new Rectangle(cell.bounds.X, cell.bounds.Y + cell.bounds.Height - 36, cell.bounds.Width, 28);
                     if (entry.IsCurrent)
-                        DrawYouAreHere(b, strip);
+                        DestinationCardRenderer.DrawYouAreHere(b, strip);
                     else if (config.ShowPrices && entry.Data.Price > 0)
-                        DrawPrice(b, entry, strip, unaffordable, overlay: false);
+                        DestinationCardRenderer.DrawPrice(b, entry.Data.Price, strip, unaffordable, overlay: false);
                 }
 
                 if (config.EnableFavorites && TravelDataStore.IsFavorite(networkId, entry.Data.Id))
-                    b.Draw(Game1.objectSpriteSheet, new Vector2(cell.bounds.Right - 40, cell.bounds.Y + 8),
-                        Game1.getSourceRectForStandardTileSheet(Game1.objectSpriteSheet, 268, 16, 16),
-                        Color.White, 0f, Vector2.Zero, 2f, SpriteEffects.None, 1f);
+                    DestinationCardRenderer.DrawFavoriteStar(b, new Rectangle(cell.bounds.Right - 40, cell.bounds.Y + 8, 32, 32));
             }
 
             if (visibleEntries.Count == 0)
@@ -919,56 +911,5 @@ namespace MinecartTravelMenu
             drawMouse(b);
         }
 
-        /// <summary>"You are here" badge across the middle of the card's preview area,
-        /// drawn at full opacity so it stays readable on the dimmed card.</summary>
-        private static void DrawYouAreHere(SpriteBatch b, Rectangle area)
-        {
-            string text = ModEntry.T("menu.youAreHere");
-            Vector2 size = Game1.smallFont.MeasureString(text);
-            var strip = new Rectangle(area.X, area.Y + (area.Height - (int)size.Y - 8) / 2, area.Width, (int)size.Y + 8);
-            b.Draw(Game1.staminaRect, strip, Color.Black * 0.5f);
-            Utility.drawTextWithShadow(b, text, Game1.smallFont,
-                new Vector2(area.X + (area.Width - size.X) / 2f, strip.Y + 4),
-                Color.Wheat);
-        }
-
-        /// <summary>Area label strip across the top of the preview (e.g. the world-map
-        /// region name), mirroring the price strip at the bottom.</summary>
-        private static void DrawSubtitle(SpriteBatch b, string subtitle, Rectangle area, float alpha)
-        {
-            const float scale = 0.8f;
-            string text = subtitle;
-            int maxWidth = area.Width - 16;
-            while (text.Length > 1 && Game1.smallFont.MeasureString(text + "...").X * scale > maxWidth)
-                text = text[..^1];
-            if (text.Length < subtitle.Length)
-                text += "...";
-            Vector2 size = Game1.smallFont.MeasureString(text) * scale;
-            var strip = new Rectangle(area.X, area.Y, area.Width, (int)size.Y + 6);
-            b.Draw(Game1.staminaRect, strip, Color.Black * (0.35f * alpha));
-            Utility.drawTextWithShadow(b, text, Game1.smallFont,
-                new Vector2(area.X + (area.Width - size.X) / 2f, strip.Y + 3),
-                new Color(255, 235, 190) * alpha, scale);
-        }
-
-        private static void DrawPrice(SpriteBatch b, Entry entry, Rectangle area, bool unaffordable, bool overlay)
-        {
-            string text = Utility.getNumberWithCommas(entry.Data.Price) + "g";
-            Vector2 size = Game1.smallFont.MeasureString(text);
-            if (overlay)
-            {
-                var strip = new Rectangle(area.X, area.Bottom - (int)size.Y - 6, area.Width, (int)size.Y + 6);
-                b.Draw(Game1.staminaRect, strip, Color.Black * 0.45f);
-                Utility.drawTextWithShadow(b, text, Game1.smallFont,
-                    new Vector2(area.X + (area.Width - size.X) / 2f, strip.Y + 3),
-                    unaffordable ? new Color(255, 120, 100) : new Color(255, 222, 96));
-            }
-            else
-            {
-                Utility.drawTextWithShadow(b, text, Game1.smallFont,
-                    new Vector2(area.X + (area.Width - size.X) / 2f, area.Y),
-                    unaffordable ? Color.Red : new Color(150, 100, 0));
-            }
-        }
     }
 }
