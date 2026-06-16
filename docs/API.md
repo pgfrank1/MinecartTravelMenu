@@ -67,6 +67,7 @@ public interface IMinecartTravelMenuApi
     // Rendering: the map / thumbnail (resolve/render OUTSIDE the draw loop)
     Texture2D? GetMapThumbnail(GameLocation location);
     Texture2D? GetMapThumbnail(GameLocation location, int maxEdgePixels, bool detailed, bool includeCharacters);
+    Tuple<Texture2D, Rectangle>? GetDestinationThumbnail(GameLocation location, Point arrivalTile, float zoom = 2f);
     IMapPreview ResolveDestinationPreview(GameLocation location, Point arrivalTile, string? cardLabel = null);
 
     // Query data + open the menu
@@ -216,6 +217,15 @@ and caps at 1024 px; the overload takes explicit size/detail (see
 [Render size and detail](#render-size-and-detail)). Renders on the first call, so call it
 **outside an active `SpriteBatch`**. Cache-owned: never `Dispose` it; do not keep the
 reference across day/season/save changes.
+
+### `GetDestinationThumbnail(location, arrivalTile, zoom)`
+The map thumbnail plus a source rectangle zoomed `zoom`x and centered on the arrival tile, as a
+`Tuple<Texture2D, Rectangle>`. Lets a plain image widget (for example StardewUI `<image sprite>`,
+which accepts `Tuple<Texture2D, Rectangle>`) show the arrival area zoomed in rather than the whole
+map, without a custom draw view or reimplementing the crop math. Aspect-preserving; `null` if the
+map can't be rendered. Renders per config; call outside an active `SpriteBatch`; texture is
+cache-owned. (For the full look including the bouncing marker, use `ResolveDestinationPreview` and
+draw the `IMapPreview` yourself.)
 
 ### `ResolveDestinationPreview(location, arrivalTile, cardLabel)`
 Resolves MTM's full preview (world-map crop with marker, tilemap fallback, region subtitle,

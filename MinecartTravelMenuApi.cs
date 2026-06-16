@@ -48,6 +48,34 @@ namespace MinecartTravelMenu
         }
 
         /// <inheritdoc />
+        public Tuple<Texture2D, Rectangle>? GetDestinationThumbnail(GameLocation location, Point arrivalTile, float zoom = 2f)
+        {
+            if (location == null)
+                return null;
+            try
+            {
+                Texture2D? texture = MapThumbnailCache.GetOrRender(location);
+                if (texture == null)
+                    return null;
+
+                var size = location.Map.Layers[0].LayerSize;
+                float ratioX = (arrivalTile.X + 0.5f) / Math.Max(1, size.Width);
+                float ratioY = (arrivalTile.Y + 0.5f) / Math.Max(1, size.Height);
+                zoom = Math.Clamp(zoom, 1f, 8f);
+                int cropW = Math.Max(1, (int)(texture.Width / zoom));
+                int cropH = Math.Max(1, (int)(texture.Height / zoom));
+                int cropX = Math.Clamp((int)(ratioX * texture.Width) - cropW / 2, 0, Math.Max(0, texture.Width - cropW));
+                int cropY = Math.Clamp((int)(ratioY * texture.Height) - cropH / 2, 0, Math.Max(0, texture.Height - cropH));
+                return Tuple.Create(texture, new Rectangle(cropX, cropY, cropW, cropH));
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Diag($"API GetDestinationThumbnail failed for '{location.NameOrUniqueName}': {ex}");
+                return null;
+            }
+        }
+
+        /// <inheritdoc />
         public IMapPreview ResolveDestinationPreview(GameLocation location, Point arrivalTile, string? cardLabel = null)
         {
             // MapPreview.Resolve never throws: it returns a placeholder on any failure (and for a

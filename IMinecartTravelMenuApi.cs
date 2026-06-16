@@ -43,6 +43,16 @@ namespace MinecartTravelMenu
         /// SpriteBatch.</summary>
         Texture2D? GetMapThumbnail(GameLocation location, int maxEdgePixels, bool detailed, bool includeCharacters);
 
+        /// <summary>The destination's map thumbnail plus a source rectangle zoomed
+        /// <paramref name="zoom"/>x and centered on <paramref name="arrivalTile"/>, so a plain image
+        /// widget can show the arrival area zoomed in (like MTM's cards, minus the marker) instead of
+        /// the whole map. The crop preserves the texture's aspect ratio; <c>null</c> if the map can't
+        /// be rendered. Bind the tuple to a StardewUI <c>&lt;image sprite&gt;</c> (it accepts
+        /// <c>Tuple&lt;Texture2D, Rectangle&gt;</c>), or use it as the sourceRectangle in
+        /// <c>SpriteBatch.Draw</c>. Renders per the player's config; call OUTSIDE an active
+        /// SpriteBatch. The texture is cache-owned; do not dispose it.</summary>
+        Tuple<Texture2D, Rectangle>? GetDestinationThumbnail(GameLocation location, Point arrivalTile, float zoom = 2f);
+
         /// <summary>Resolve the destination preview for a location and arrival tile: a world-map
         /// crop with a bouncing arrow marker, a live tilemap snapshot where there is no world-map
         /// data, an optional region subtitle, and the time-of-day tint, following the mod's config.
