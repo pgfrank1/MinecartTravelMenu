@@ -68,6 +68,7 @@ public interface IMinecartTravelMenuApi
     Texture2D? GetMapThumbnail(GameLocation location);
     Texture2D? GetMapThumbnail(GameLocation location, int maxEdgePixels, bool detailed, bool includeCharacters);
     Tuple<Texture2D, Rectangle>? GetDestinationThumbnail(GameLocation location, Point arrivalTile, float zoom = 2f);
+    Vector2? GetDestinationMarkerOffset(GameLocation location, Point arrivalTile, float zoom = 2f);
     IMapPreview ResolveDestinationPreview(GameLocation location, Point arrivalTile, string? cardLabel = null);
     IDestinationCard? CreateDestinationCard(string networkId, MinecartDestinationData destination);
     Tuple<Texture2D, Rectangle>? GetFavoriteStarSprite();
@@ -261,8 +262,9 @@ The cached tilemap render for a location, the same texture MTM draws on its card
 the location has no map or is too large to render. The no-arg form follows the player's config
 and caps at 1024 px; the overload takes explicit size/detail (see
 [Render size and detail](#render-size-and-detail)). Renders on the first call, so call it
-**outside an active `SpriteBatch`**. Cache-owned: never `Dispose` it; do not keep the
-reference across day/season/save changes.
+**outside an active `SpriteBatch`**. Cache-owned: never `Dispose` it. You may hold the reference
+(it stays valid for the session, disposed only on return to title), but it goes stale after a
+day/season/construction change; call again to pick up current art.
 
 ### `GetDestinationThumbnail(location, arrivalTile, zoom)`
 The map thumbnail plus a source rectangle zoomed `zoom`x and centered on the arrival tile, as a
@@ -272,6 +274,15 @@ map, without a custom draw view or reimplementing the crop math. Aspect-preservi
 map can't be rendered. Renders per config; call outside an active `SpriteBatch`; texture is
 cache-owned. (For the full look including the bouncing marker, use `ResolveDestinationPreview` and
 draw the `IMapPreview` yourself.)
+
+### `GetDestinationMarkerOffset(location, arrivalTile, zoom)`
+Where the arrival tile sits **within** the crop from `GetDestinationThumbnail` (same arguments), as
+a `Vector2` of 0..1 fractions of the crop's width/height. The crop clamps at map edges, so this is
+not always `(0.5, 0.5)`: for a stop near a border the crop shifts and the arrival point moves toward
+a corner. Multiply by the on-screen size you draw the thumbnail at to place a marker that points at
+the real arrival spot instead of the center. `null` in the same cases `GetDestinationThumbnail`
+returns `null`. (A static, always-centered marker over the thumbnail will mispoint for edge stops;
+this is the hook to fix that.)
 
 ### `ResolveDestinationPreview(location, arrivalTile, cardLabel)`
 Resolves MTM's full preview (world-map crop with marker, tilemap fallback, region subtitle,

@@ -21,10 +21,15 @@ namespace MinecartTravelMenu
                 (hovered ? Color.Wheat : Color.White) * (dim ? 0.6f : 1f) * alpha, 4f, false);
         }
 
-        /// <summary>The destination label, wrapped and truncated to two lines, centered in area.</summary>
+        /// <summary>Wrap then draw the destination label, centered in area. For callers that don't
+        /// precompute the wrap (e.g. the card API, whose width isn't known until draw); the grid menu
+        /// precomputes at layout time and uses <see cref="DrawWrappedLabel"/> instead.</summary>
         public static void DrawLabel(SpriteBatch b, string label, Rectangle area, float alpha = 1f)
+            => DrawWrappedLabel(b, WrapLabel(label ?? "", area.Width - 24), area, alpha);
+
+        /// <summary>Draw an already-wrapped label centered in area, with no further wrapping.</summary>
+        public static void DrawWrappedLabel(SpriteBatch b, string wrapped, Rectangle area, float alpha = 1f)
         {
-            string wrapped = WrapLabel(label ?? "", area.Width - 24);
             Vector2 size = Game1.smallFont.MeasureString(wrapped);
             Utility.drawTextWithShadow(b, wrapped, Game1.smallFont,
                 new Vector2(area.X + (area.Width - size.X) / 2f, area.Y + (area.Height - size.Y) / 2f),
@@ -33,12 +38,17 @@ namespace MinecartTravelMenu
 
         /// <summary>Wrap to at most two lines, truncating the second with an ellipsis. Mirrors the
         /// grid menu's own label fitting so both look identical.</summary>
-        public static string WrapLabel(string label, int maxWidth)
+        public static string WrapLabel(string label, int maxWidth) => WrapLabel(label, maxWidth, out _);
+
+        /// <summary>As <see cref="WrapLabel(string,int)"/>, also reporting whether the label had to be
+        /// truncated (so callers can decide to show a hover tooltip with the full text).</summary>
+        public static string WrapLabel(string label, int maxWidth, out bool truncated)
         {
             maxWidth = Math.Max(8, maxWidth);
             string wrapped = Game1.parseText(label, Game1.smallFont, maxWidth);
             string[] lines = wrapped.Split('\n');
-            if (lines.Length <= 2)
+            truncated = lines.Length > 2;
+            if (!truncated)
                 return wrapped;
             string second = lines[1];
             while (second.Length > 1 && Game1.smallFont.MeasureString(second + "...").X > maxWidth)

@@ -17,6 +17,14 @@ namespace MinecartTravelMenu
 
         private static readonly Dictionary<string, RenderTarget2D> Cache = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>Textures handed out through the public API. The internal menu path re-resolves
+        /// every open, so its renders are disposed on the daily <see cref="Clear"/>; but an API
+        /// consumer may hold a returned texture across days (e.g. a HUD minimap), and disposing it
+        /// under them would crash their draw. So an API-returned texture is dropped from the live
+        /// cache on Clear (the next request re-renders fresh, current-season art) yet kept alive
+        /// here until the session ends, then disposed in <see cref="ClearAll"/> on return to title.</summary>
+        private static readonly HashSet<RenderTarget2D> ApiRetained = new();
+
         /// <summary>Skip maps whose full-size render wouldn't fit a conservative GPU render
         /// target (16 px/tile, so 256x256 tiles). Such maps fall back to world-map art.</summary>
         private const int MaxSourcePixels = 4096;
@@ -139,6 +147,24 @@ namespace MinecartTravelMenu
             stopwatch.Stop();
             ModEntry.Diag($"Rendered tilemap snapshot for '{location.NameOrUniqueName}'{(renderedDetailed ? " (detailed)" : "")}: {srcW / 16}x{srcH / 16} tiles -> {result.Width}x{result.Height}px (~{(long)result.Width * result.Height * 4 / 1024} KB) in {stopwatch.ElapsedMilliseconds} ms.");
             return result;
+        }
+
+        /// <summary>Render (or fetch) a thumbnail for a public-API caller, retaining it for the
+        /// session so the daily <see cref="Clear"/> never disposes it out from under a consumer that
+        /// holds the returned texture. Use this for anything handed across the API boundary; the
+        /// internal menu path uses <see cref="GetOrRender(GameLocation)"/> directly.</summary>
+        public static Texture2D? GetOrRenderForApi(GameLocation location)
+            => Retain(GetOrRender(location));
+
+        /// <inheritdoc cref="GetOrRenderForApi(GameLocation)" />
+        public static Texture2D? GetOrRenderForApi(GameLocation location, int maxEdgePixels, bool detailed, bool withCharacters)
+            => Retain(GetOrRender(location, maxEdgePixels, detailed, withCharacters));
+
+        private static Texture2D? Retain(Texture2D? texture)
+        {
+            if (texture is RenderTarget2D target && !target.IsDisposed)
+                ApiRetained.Add(target);
+            return texture;
         }
 
         /// <summary>Map tile layers only, rendered at 16 px/tile. Renders through
@@ -286,14 +312,30 @@ namespace MinecartTravelMenu
             return (count, bytes);
         }
 
+        /// <summary>Drop and dispose the day-to-day cache (called on DayEnding). Textures still held
+        /// by an API consumer (see <see cref="ApiRetained"/>) are dropped from the live cache but not
+        /// disposed, so the consumer can keep drawing; the next request re-renders fresh art.</summary>
         public static void Clear()
         {
             foreach (RenderTarget2D target in Cache.Values)
             {
-                if (!target.IsDisposed)
+                if (!target.IsDisposed && !ApiRetained.Contains(target))
                     target.Dispose();
             }
             Cache.Clear();
+        }
+
+        /// <summary>Full teardown for return-to-title: clears the live cache and disposes the
+        /// API-retained textures too (the session is over, so no consumer needs them).</summary>
+        public static void ClearAll()
+        {
+            Clear();
+            foreach (RenderTarget2D target in ApiRetained)
+            {
+                if (!target.IsDisposed)
+                    target.Dispose();
+            }
+            ApiRetained.Clear();
         }
     }
 }

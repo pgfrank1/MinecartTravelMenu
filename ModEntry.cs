@@ -48,7 +48,7 @@ namespace MinecartTravelMenu
             helper.Events.GameLoop.DayEnding += (_, _) => MapThumbnailCache.Clear();
             helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
             {
-                MapThumbnailCache.Clear();
+                MapThumbnailCache.ClearAll();
                 TravelDataStore.InvalidateCache();
             };
             helper.Events.GameLoop.SaveLoaded += (_, _) => TravelDataStore.InvalidateCache();

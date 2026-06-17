@@ -51,7 +51,7 @@ namespace MinecartTravelMenu
         /// favorite star. Modders wanting a different layout call the per-element methods instead.</summary>
         public void Draw(SpriteBatch spriteBatch, Rectangle bounds, bool hovered = false, float alpha = 1f)
         {
-            this.DrawBackground(spriteBatch, bounds, hovered, 1f);
+            this.DrawBackground(spriteBatch, bounds, hovered, alpha);
             this.DrawLabel(spriteBatch, new Rectangle(bounds.X, bounds.Y + 8, bounds.Width, DefaultLabelHeight), alpha);
 
             var previewArea = new Rectangle(bounds.X + 12, bounds.Y + 8 + DefaultLabelHeight, bounds.Width - 24, Math.Max(8, bounds.Height - DefaultLabelHeight - 24));
@@ -62,7 +62,7 @@ namespace MinecartTravelMenu
                 this.DrawPrice(spriteBatch, previewArea, unaffordable, alpha);
             }
             if (this.IsFavorite)
-                this.DrawFavoriteStar(spriteBatch, new Rectangle(bounds.Right - 40, bounds.Y + 8, 32, 32));
+                this.DrawFavoriteStar(spriteBatch, new Rectangle(bounds.Right - 40, bounds.Y + 8, 32, 32), alpha);
         }
     }
 }

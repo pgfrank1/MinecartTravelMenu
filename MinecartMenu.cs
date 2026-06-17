@@ -215,9 +215,12 @@ namespace MinecartTravelMenu
         /// applying the same filtering the menu uses: the network unlock condition, per-
         /// destination GameStateQuery conditions, id/target sanity, de-duplication, the
         /// current-stop hide (only when ShowCurrentDestination is off and an exclude id is
-        /// given), and built-cart synthesis when enabled. Returns null when the network is
-        /// unknown, locked, or has no usable destinations. Independent of config.Enabled and
-        /// the player's mount so the public API can reuse it; needs a loaded world.</summary>
+        /// given), and built-cart synthesis when enabled. Returns null only when the network is
+        /// unknown or locked (defer to vanilla; hooks don't apply). Returns a possibly-empty list
+        /// when the network is known and unlocked but currently has no usable destinations, so a
+        /// caller can still give OnMenuBuilding hooks a chance to inject stops. Independent of
+        /// config.Enabled and the player's mount so the public API can reuse it; needs a loaded
+        /// world.</summary>
         internal static List<MinecartDestinationData>? GetValidDestinations(GameLocation location, string networkId, string? excludeDestinationId, out MinecartNetworkData? network)
         {
             network = null;
@@ -230,13 +233,12 @@ namespace MinecartTravelMenu
                 return null;
             if (!GameStateQuery.CheckConditions(network.UnlockCondition, location))
                 return null;
-            if (network.Destinations == null || network.Destinations.Count == 0)
-                return null;
 
-            // same filtering as GameLocation.ShowMineCartMenu
+            // network is known and unlocked: return a (possibly empty) list. Same filtering as
+            // GameLocation.ShowMineCartMenu.
             var valid = new List<MinecartDestinationData>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (MinecartDestinationData destination in network.Destinations)
+            foreach (MinecartDestinationData destination in network.Destinations ?? Enumerable.Empty<MinecartDestinationData>())
             {
                 if (string.IsNullOrWhiteSpace(destination?.Id) || string.IsNullOrWhiteSpace(destination.TargetLocation))
                     continue;
@@ -260,8 +262,6 @@ namespace MinecartTravelMenu
                     ModEntry.Diag($"Built-cart destination scan failed: {ex}");
                 }
             }
-            if (valid.Count == 0)
-                return null;
             return valid;
         }
 
@@ -450,18 +450,10 @@ namespace MinecartTravelMenu
 
         private void WrapLabel(Entry entry)
         {
-            int maxW = cellWidth - 24;
-            string wrapped = Game1.parseText(entry.Label, Game1.smallFont, maxW);
-            string[] lines = wrapped.Split('\n');
-            entry.Truncated = lines.Length > 2;
-            if (entry.Truncated)
-            {
-                string second = lines[1];
-                while (second.Length > 1 && Game1.smallFont.MeasureString(second + "...").X > maxW)
-                    second = second[..^1];
-                wrapped = lines[0] + "\n" + second + "...";
-            }
-            entry.WrappedLabel = wrapped;
+            // wrap once at layout time; draw() blits the cached WrappedLabel via DrawWrappedLabel,
+            // so we never re-run parseText/MeasureString per frame
+            entry.WrappedLabel = DestinationCardRenderer.WrapLabel(entry.Label, cellWidth - 24, out bool truncated);
+            entry.Truncated = truncated;
         }
 
         private void BuildPageComponents()
@@ -847,7 +839,7 @@ namespace MinecartTravelMenu
 
                 DestinationCardRenderer.DrawBackground(b, cell.bounds, hovered, dim);
 
-                DestinationCardRenderer.DrawLabel(b, entry.Label,
+                DestinationCardRenderer.DrawWrappedLabel(b, entry.WrappedLabel,
                     new Rectangle(cell.bounds.X, cell.bounds.Y + 8, cell.bounds.Width, labelHeight), alpha);
 
                 if (config.ShowMapPreviews && entry.Preview != null)

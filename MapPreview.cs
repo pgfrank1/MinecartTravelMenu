@@ -64,18 +64,29 @@ namespace MinecartTravelMenu
             this.outdoorMap = outdoorMap;
         }
 
-        /// <summary>Resolve the best available preview for a destination. Never throws.</summary>
+        /// <summary>Resolve the best available preview for a destination. Never throws (a public-API
+        /// contract): ParseText and getLocationFromName run inside the guard, so a malformed token or
+        /// odd location yields a placeholder rather than escaping into the caller (e.g. the menu's
+        /// ShowMineCartMenu Harmony prefix).</summary>
         public static MapPreview Resolve(MinecartDestinationData destination)
         {
-            string cardLabel = TokenParser.ParseText(destination.DisplayName) ?? destination.TargetLocation;
-            string idForLogs = string.IsNullOrEmpty(destination.Id) ? destination.TargetLocation : destination.Id;
-            GameLocation? location = Game1.getLocationFromName(destination.TargetLocation);
-            if (location == null)
+            try
             {
-                ModEntry.Diag($"Preview '{idForLogs}': target location '{destination.TargetLocation}' not found; using placeholder.");
-                return new MapPreview(destination.TargetLocation);
+                string cardLabel = TokenParser.ParseText(destination.DisplayName) ?? destination.TargetLocation;
+                string idForLogs = string.IsNullOrEmpty(destination.Id) ? destination.TargetLocation : destination.Id;
+                GameLocation? location = Game1.getLocationFromName(destination.TargetLocation);
+                if (location == null)
+                {
+                    ModEntry.Diag($"Preview '{idForLogs}': target location '{destination.TargetLocation}' not found; using placeholder.");
+                    return new MapPreview(destination.TargetLocation);
+                }
+                return ResolveCore(location, destination.TargetTile, cardLabel, idForLogs);
             }
-            return ResolveCore(location, destination.TargetTile, cardLabel, idForLogs);
+            catch (Exception ex)
+            {
+                ModEntry.Diag($"Failed to resolve preview for '{destination?.Id ?? destination?.TargetLocation}': {ex}");
+                return new MapPreview(destination?.TargetLocation);
+            }
         }
 
         /// <summary>Resolve the best preview for an explicit location and arrival tile, for the
@@ -87,7 +98,15 @@ namespace MinecartTravelMenu
         {
             if (location == null)
                 return new MapPreview();
-            return ResolveCore(location, arrivalTile, cardLabel ?? "", "api:" + location.NameOrUniqueName);
+            try
+            {
+                return ResolveCore(location, arrivalTile, cardLabel ?? "", "api:" + location.NameOrUniqueName);
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Diag($"Failed to resolve preview: {ex}");
+                return new MapPreview();
+            }
         }
 
         /// <summary>Shared resolution for both entry points: rendered snapshot, world-map art

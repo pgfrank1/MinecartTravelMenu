@@ -22,7 +22,7 @@ namespace MinecartTravelMenu
                 return null;
             try
             {
-                return MapThumbnailCache.GetOrRender(location);
+                return MapThumbnailCache.GetOrRenderForApi(location);
             }
             catch (Exception ex)
             {
@@ -38,7 +38,7 @@ namespace MinecartTravelMenu
                 return null;
             try
             {
-                return MapThumbnailCache.GetOrRender(location, maxEdgePixels, detailed, includeCharacters);
+                return MapThumbnailCache.GetOrRenderForApi(location, maxEdgePixels, detailed, includeCharacters);
             }
             catch (Exception ex)
             {
@@ -54,25 +54,54 @@ namespace MinecartTravelMenu
                 return null;
             try
             {
-                Texture2D? texture = MapThumbnailCache.GetOrRender(location);
-                if (texture == null)
-                    return null;
-
-                var size = location.Map.Layers[0].LayerSize;
-                float ratioX = (arrivalTile.X + 0.5f) / Math.Max(1, size.Width);
-                float ratioY = (arrivalTile.Y + 0.5f) / Math.Max(1, size.Height);
-                zoom = Math.Clamp(zoom, 1f, 8f);
-                int cropW = Math.Max(1, (int)(texture.Width / zoom));
-                int cropH = Math.Max(1, (int)(texture.Height / zoom));
-                int cropX = Math.Clamp((int)(ratioX * texture.Width) - cropW / 2, 0, Math.Max(0, texture.Width - cropW));
-                int cropY = Math.Clamp((int)(ratioY * texture.Height) - cropH / 2, 0, Math.Max(0, texture.Height - cropH));
-                return Tuple.Create(texture, new Rectangle(cropX, cropY, cropW, cropH));
+                var crop = ResolveCrop(location, arrivalTile, zoom);
+                return crop == null ? null : Tuple.Create(crop.Value.Texture, crop.Value.Crop);
             }
             catch (Exception ex)
             {
                 ModEntry.Diag($"API GetDestinationThumbnail failed for '{location.NameOrUniqueName}': {ex}");
                 return null;
             }
+        }
+
+        /// <inheritdoc />
+        public Vector2? GetDestinationMarkerOffset(GameLocation location, Point arrivalTile, float zoom = 2f)
+        {
+            if (location == null)
+                return null;
+            try
+            {
+                return ResolveCrop(location, arrivalTile, zoom)?.MarkerInCrop;
+            }
+            catch (Exception ex)
+            {
+                ModEntry.Diag($"API GetDestinationMarkerOffset failed for '{location.NameOrUniqueName}': {ex}");
+                return null;
+            }
+        }
+
+        /// <summary>Shared zoomed-crop math for the destination-thumbnail methods: the cache-retained
+        /// texture, the source crop centered on the arrival tile (clamped to the texture, so it shifts
+        /// off-center near map edges), and where the arrival tile lands within that crop as a 0..1
+        /// fraction so a marker can track the real spot rather than always sitting dead-center.</summary>
+        private static (Texture2D Texture, Rectangle Crop, Vector2 MarkerInCrop)? ResolveCrop(GameLocation location, Point arrivalTile, float zoom)
+        {
+            Texture2D? texture = MapThumbnailCache.GetOrRenderForApi(location);
+            if (texture == null)
+                return null;
+
+            var size = location.Map.Layers[0].LayerSize;
+            float px = (arrivalTile.X + 0.5f) / Math.Max(1, size.Width) * texture.Width;
+            float py = (arrivalTile.Y + 0.5f) / Math.Max(1, size.Height) * texture.Height;
+            zoom = Math.Clamp(zoom, 1f, 8f);
+            int cropW = Math.Max(1, (int)(texture.Width / zoom));
+            int cropH = Math.Max(1, (int)(texture.Height / zoom));
+            int cropX = Math.Clamp((int)px - cropW / 2, 0, Math.Max(0, texture.Width - cropW));
+            int cropY = Math.Clamp((int)py - cropH / 2, 0, Math.Max(0, texture.Height - cropH));
+            var marker = new Vector2(
+                Math.Clamp((px - cropX) / cropW, 0f, 1f),
+                Math.Clamp((py - cropY) / cropH, 0f, 1f));
+            return (texture, new Rectangle(cropX, cropY, cropW, cropH), marker);
         }
 
         /// <inheritdoc />
@@ -128,7 +157,9 @@ namespace MinecartTravelMenu
                 {
                     if (pair.Value == null)
                         continue;
-                    if (MinecartMenu.GetValidDestinations(location, pair.Key, null, out _) != null)
+                    // a non-null but empty list = known/unlocked network with no stops here; only
+                    // list networks that actually have a destination to travel to
+                    if (MinecartMenu.GetValidDestinations(location, pair.Key, null, out _) is { Count: > 0 })
                         result.Add(pair.Key);
                 }
             }
