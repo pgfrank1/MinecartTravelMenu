@@ -6,7 +6,7 @@ Replaces the vanilla minecart destination list with a grid travel menu: every de
 [list]
 [*][b]Grid menu[/b] with up to 4 columns and 5 rows per page. The grid sizes itself to your destination count and window, and reflows live when the window is resized.[/*]
 [*][b]Stable ordering[/b]: the stop you're boarding from shows as a greyed-out "You are here" card instead of vanishing, so destinations keep the same position no matter where you board (vanilla hides it, which shuffles the whole list). With several carts in one location, only the cart you're standing at greys out, so you can still ride between them. Toggleable.[/*]
-[*][b]Favorites[/b]: star stops with right-click (or X on a controller). Favorites float to the top rows of the grid, and a star button beside the close button switches to a favorites-only view, which can also be your default view. Stored per save in the mod folder, never in the save file.[/*]
+[*][b]Favorites[/b]: star stops with right-click (or X on a controller). Favorites float to the top rows of the grid, and a star button beside the close button switches to a favorites-only view, which can also be your default view. Stored per player (so local split-screen co-op players each keep their own stars) and per save in the mod folder, never in the save file.[/*]
 [*][b]Search[/b]: a search box above the grid filters destinations as you type, matching names and region labels; controllers get the on-screen keyboard. The menu can also remember your last destination.[/*]
 [*][b]Built carts as destinations[/b]: constructed minecart buildings (like Better Things' buildable minecart) appear as free destinations wherever you placed them, with arrival right beside the cart. Mod data can only cover fixed spots; this makes player-placed carts fully two-way.[/*]
 [*][b]Map previews[/b]: each card shows a snapshot of the destination's actual map, zoomed toward the arrival spot and marked with a bouncing arrow. A zoom slider goes from 100% (whole map) up to 600%.[/*]
@@ -23,6 +23,7 @@ Replaces the vanilla minecart destination list with a grid travel menu: every de
 [*]Stardew Valley 1.6+ and SMAPI 4.0+. Works in singleplayer and multiplayer (the menu is purely client-side and uses the vanilla warp logic).[/*]
 [*]Works automatically with any mod that adds minecart destinations through the standard Data/Minecarts asset, including [url=https://www.nexusmods.com/stardewvalley/mods/11881][b]Integrated Minecarts[/b][/url] (its destination ordering and cross-region warp fix are both respected), [url=https://www.nexusmods.com/stardewvalley/mods/5787]East Scarp[/url], [url=https://www.nexusmods.com/stardewvalley/mods/7286]Ridgeside Village[/url], [url=https://www.nexusmods.com/stardewvalley/mods/11111]Sunberry Village[/url], [url=https://www.nexusmods.com/stardewvalley/mods/3753]Frontier Farm[/url] and more.[/*]
 [*]Plays nice with mods that hook map drawing, such as [url=https://www.nexusmods.com/stardewvalley/mods/12831]Dynamic Reflections[/url].[/*]
+[*]Compatible with [url=https://www.nexusmods.com/stardewvalley/mods/47032]Smart Horses[/url]: when it is installed you can open the grid menu while mounted, and your horse comes along on the trip.[/*]
 [*]If another mod replaces the minecart menu itself, turn off "Enable Grid Menu" in the config to restore vanilla behavior.[/*]
 [/list]
 
@@ -52,6 +53,9 @@ Install [url=https://www.nexusmods.com/stardewvalley/mods/5098]Generic Mod Confi
 [*]Rendered snapshots draw map tiles only by default. Turn on [b]Detailed Renders[/b] to also draw buildings, trees, placed objects and even villagers into the snapshots, like a tiny screenshot, at a small extra render cost on the first render of each map per day.[/*]
 [*]A destination with neither world-map data nor a renderable map shows a named placeholder card instead.[/*]
 [/list]
+
+[size=4][b]For mod authors[/b][/size]
+Minecart Travel Menu has a public API so other mods can reuse it: get the map previews and destination cards (with the time-of-day tint, marker, and world-map fallback), query the available networks and destinations, open the menu, hook into menu building (inject, hide or reorder stops, for network sharing) and destination selection (veto a trip), read and toggle favorites, or take over the minecart UI entirely while still using Minecart Travel Menu's rendering. See [b]docs/API.md[/b] in the download for the full interface and usage notes.
 
 [size=4][b]Translations[/b][/size]
 Ships with English, German, Spanish, French, Hungarian, Italian, Japanese, Korean, Portuguese (BR), Russian, Turkish and Chinese (simplified). The non-English translations are machine-assisted; corrections from native speakers are very welcome in the comments.
