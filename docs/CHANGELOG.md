@@ -2,7 +2,7 @@
 - Split-screen: favorites and last-destination are now tracked per player, so local co-op players keep their own stars. Existing favorites carry over to the main player automatically.
 - Map previews refresh on their own when another mod changes a map during play (for example a Content Patcher edit), instead of waiting for the next day.
 - Smart Horses compatibility: with Smart Horses installed you can open the grid menu while mounted, and your horse comes along on the trip.
-- Added a public mod API so other mods can reuse the map previews, destination data, favorites, and menu, or provide their own minecart UI. See Api/API.md.
+- Added a public mod API so other mods can reuse the map previews, destination data, favorites, and menu, or provide their own minecart UI. See Api/README.md.
 - Stability fixes around preview rendering and the new API.
 
 1.1.0

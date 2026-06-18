@@ -162,7 +162,7 @@ var mtm = helper.ModRegistry.GetApi<IMinecartTravelMenuApi>("ringlord174.Minecar
 ```
 
 You copy the interface into your own project (SMAPI matches it by structure, so you do not reference MTM's
-DLL). See [`Api/API.md`](Api/API.md) for the full interface, the draw-thread rules, and worked examples.
+DLL). See [`Api/README.md`](Api/README.md) for the full interface, the draw-thread rules, and worked examples.
 
 ## Building from source
 
@@ -182,7 +182,7 @@ DLL). See [`Api/API.md`](Api/API.md) for the full interface, the draw-thread rul
 
 The source is grouped by area to make it easier to navigate:
 
-- `Api/` — the public mod API: the interface, its implementation, and the hook dispatch (plus `API.md`).
+- `Api/` — the public mod API: the interface, its implementation, and the hook dispatch (plus `README.md`, the API reference).
 - `Menu/` — the grid menu and the destination-card drawing.
 - `Rendering/` — map snapshot rendering and the thumbnail cache.
 - `Patches/` — the Harmony patches.
