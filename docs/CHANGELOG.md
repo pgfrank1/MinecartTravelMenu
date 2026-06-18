@@ -1,3 +1,10 @@
+1.1.1
+- Split-screen: favorites and last-destination are now tracked per player, so local co-op players keep their own stars. Existing favorites carry over to the main player automatically.
+- Map previews refresh on their own when another mod changes a map during play (for example a Content Patcher edit), instead of waiting for the next day.
+- Smart Horses compatibility: with Smart Horses installed you can open the grid menu while mounted, and your horse comes along on the trip.
+- Added a public mod API so other mods can reuse the map previews, destination data, favorites, and menu, or provide their own minecart UI. See docs/API.md.
+- Stability fixes around preview rendering and the new API.
+
 1.1.0
 - Built carts as destinations: constructed minecart buildings (like Better Things' buildable minecart) now appear as free destinations wherever they were placed, with arrival right beside the cart and the map preview marking the actual spot. Content pack data can't know where you place a building, so packs could only cover fixed locations; this closes that gap. Stops near an existing destination are skipped to avoid duplicates; toggleable via Built Carts as Destinations.
 - Fixed: with Detailed Renders enabled, rendering a preview marked that map as visited in the save, which could unlock visit-gated content early (for example Integrated Minecarts' Summit Farm and Grampleton Fields stops). A new mtm_unvisit console command repairs affected saves: 'mtm_unvisit list' shows every minecart destination marked visited, 'mtm_unvisit all' unmarks them in bulk (walking somewhere re-marks it, so genuinely-frequented places restore themselves), or unmark one by name.
