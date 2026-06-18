@@ -5,7 +5,7 @@ map/thumbnail rendering, query the minecart network the way the menu sees it, op
 over the menu, inject or veto stops, and read the current player's travel preferences.
 
 - **Unique ID:** `ringlord174.MinecartTravelMenu`
-- **Interfaces:** [`IMinecartTravelMenuApi`](../IMinecartTravelMenuApi.cs) plus the small
+- **Interfaces:** [`IMinecartTravelMenuApi`](IMinecartTravelMenuApi.cs) plus the small
   interfaces it uses: `IMapPreview`, `IMenuBuildingContext`, `IDestinationContext`.
 
 ## How SMAPI mod APIs work (read this first)
@@ -15,7 +15,7 @@ own project and SMAPI matches them by structure. Two consequences shape the whol
 
 1. **You copy the interfaces.** Paste `IMinecartTravelMenuApi`, `IMapPreview`,
    `IMenuBuildingContext`, and `IDestinationContext` from
-   [IMinecartTravelMenuApi.cs](../IMinecartTravelMenuApi.cs) into your mod (you may trim the
+   [IMinecartTravelMenuApi.cs](IMinecartTravelMenuApi.cs) into your mod (you may trim the
    doc comments). You do **not** reference MTM's DLL.
 2. **Only shared types cross the boundary.** Every parameter and return type here is a BCL,
    MonoGame (`Texture2D`, `Rectangle`, `Point`, `Vector2`, `SpriteBatch`), or Stardew type

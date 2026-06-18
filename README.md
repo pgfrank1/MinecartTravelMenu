@@ -141,9 +141,28 @@ Type these into the SMAPI console.
 - Plays nice with mods that hook map drawing, such as
   [Dynamic Reflections](https://www.nexusmods.com/stardewvalley/mods/12831): rendered previews draw through
   the game's own sprite batch so those mods keep working.
+- Compatible with [Smart Horses](https://www.nexusmods.com/stardewvalley/mods/47032): when it is installed
+  you can open the grid menu while mounted, and your horse comes along on the trip.
 - The menu replaces vanilla via a Harmony prefix on `GameLocation.ShowMineCartMenu` and falls back to
   vanilla on any error or unhandled network. If another mod replaces the minecart menu itself, turn off
   *Enable Grid Menu* to restore vanilla behavior.
+
+## For mod authors
+
+Minecart Travel Menu exposes a public SMAPI mod-provided API so your mod can reuse it: get map previews
+and destination cards (with the marker, world-map fallback, and time-of-day tint), query the available
+networks and destinations, open the menu, hook into menu building (inject, hide, or reorder stops, for
+network sharing) and destination selection (veto a trip), read and toggle favorites, or take over the
+minecart UI entirely while still using MTM's rendering.
+
+Get the API after `GameLaunched`:
+
+```cs
+var mtm = helper.ModRegistry.GetApi<IMinecartTravelMenuApi>("ringlord174.MinecartTravelMenu");
+```
+
+You copy the interface into your own project (SMAPI matches it by structure, so you do not reference MTM's
+DLL). See [`Api/API.md`](Api/API.md) for the full interface, the draw-thread rules, and worked examples.
 
 ## Building from source
 
@@ -158,6 +177,18 @@ Type these into the SMAPI console.
 
    A debug build deploys the mod into your game's `Mods` folder; the release build also writes a packaged
    zip to `bin/Release/net6.0/`.
+
+### Project layout
+
+The source is grouped by area to make it easier to navigate:
+
+- `Api/` — the public mod API: the interface, its implementation, and the hook dispatch (plus `API.md`).
+- `Menu/` — the grid menu and the destination-card drawing.
+- `Rendering/` — map snapshot rendering and the thumbnail cache.
+- `Patches/` — the Harmony patches.
+- `Integrations/` — Generic Mod Config Menu support.
+- `Framework/` — the config model and travel-state (favorites/last-destination) storage.
+- `ModEntry.cs` — the SMAPI entry point.
 
 ## Translations
 

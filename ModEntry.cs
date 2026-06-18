@@ -90,7 +90,7 @@ namespace MinecartTravelMenu
 
         /// <summary>The public API other mods consume via
         /// <c>helper.ModRegistry.GetApi&lt;IMinecartTravelMenuApi&gt;("ringlord174.MinecartTravelMenu")</c>
-        /// after GameLaunched. One shared, stateless instance. See docs/API.md.</summary>
+        /// after GameLaunched. One shared, stateless instance. See Api/API.md.</summary>
         private MinecartTravelMenuApi? api;
         public override object? GetApi() => this.api ??= new MinecartTravelMenuApi();
 
