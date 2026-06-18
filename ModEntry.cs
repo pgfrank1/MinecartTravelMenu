@@ -53,6 +53,10 @@ namespace MinecartTravelMenu
             };
             helper.Events.GameLoop.SaveLoaded += (_, _) => TravelDataStore.InvalidateCache();
 
+            // Drop just the affected snapshots when a map asset changes mid-session (Content
+            // Patcher edits, seasonal swaps, SMAPI reloads), instead of waiting for day's end.
+            helper.Events.Content.AssetsInvalidated += (_, e) => MapThumbnailCache.InvalidateByAsset(e.NamesWithoutLocale);
+
             var harmony = new Harmony(ModManifest.UniqueID);
             Patches.ApplyAll(harmony);
 
