@@ -116,6 +116,7 @@ namespace MinecartTravelMenu
 
         /// <summary>Whether MTM's grid menu is currently suppressed by any mod (see
         /// <see cref="SuppressMenu"/>).</summary>
+        /// <return><c>true</c> if the menu is suppressed by any mod; otherwise, <c>false</c>.</return>
         bool IsMenuSuppressed();
 
         /*********
