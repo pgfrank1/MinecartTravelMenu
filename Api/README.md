@@ -22,6 +22,13 @@ own project and SMAPI matches them by structure. Two consequences shape the whol
    (`GameLocation`, `MinecartDestinationData`), or one of MTM's own public API interfaces,
    which SMAPI proxies too.
 
+**Returned destination data is MTM's live game data, not a copy.** The
+`MinecartDestinationData` objects you get from `GetDestinations`,
+`IMenuBuildingContext.Destinations`, and `IDestinationContext.Destination` are references into
+the game's loaded `Data/Minecarts` content. Read them freely, but **do not mutate them**:
+changing a field edits that asset for every mod until the next content reload. To alter a stop,
+clone it first; in `OnMenuBuilding`, `Remove` the id and `Add` a fresh instance.
+
 ## The draw-thread rule (important)
 
 Rendering a map (a tilemap snapshot) uses render targets and its own sprite batch, so it
@@ -305,7 +312,9 @@ The valid, display-ready destinations for a network, filtered exactly as the men
 (conditions, dedupe, built carts; see [Built carts](#built-carts)). Empty when the network is
 unknown, locked, or empty. **Not free** (scans buildings with built carts on); call it when you
 build your UI, not every frame. This is the canonical data view: it does **not** include stops
-injected via `OnMenuBuilding` (those apply only when a menu is built).
+injected via `OnMenuBuilding` (those apply only when a menu is built). The returned
+`MinecartDestinationData` objects are MTM's live `Data/Minecarts` references; treat them as
+read-only and clone before mutating (see the read-only note near the top).
 
 ### `OpenMenu(location, networkId, excludeDestinationId)`
 Opens MTM's grid menu for a network. `excludeDestinationId` is the stop being boarded from

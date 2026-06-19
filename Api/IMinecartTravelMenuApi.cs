@@ -19,11 +19,12 @@ namespace MinecartTravelMenu
         /// <return>The rendered texture of the location's map, or <c>null</c> if the location has no map or is too large to render.</return>
         Texture2D? GetMapThumbnail(GameLocation location);
 
-        /// <summary>Retrieves a cached tilemap render for a location using the player's current config settings.
-        /// Returns the same texture the menu draws on its cards (tiles-only or detailed, following Minecart Travel Menu's config and the current season), or null when the location has no map or is too large to render.
-        /// IMPORTANT: this renders on the first call (it uses render targets and its own sprite batch), so call it OUTSIDE an active SpriteBatch (your menu constructor, GameLaunched, or an update tick), never from inside a draw. After the first call it is cached and cheap. The texture is owned by the mod's cache: draw from it, never Dispose it. You may safely hold the reference (it stays valid for the session and is only disposed on return to title), but it goes stale after a day, season, or construction change, so call again to pick up current art.</summary>
+        /// <summary>Retrieves a cached tilemap render for a location with custom rendering options.</summary>
         /// <param name="location">The game location to render a map thumbnail for.</param>
-        /// <return>A cached texture containing the map thumbnail, or null if the location has no map or is too large to render.</return>
+        /// <param name="maxEdgePixels">The maximum size in pixels for the longest edge of the rendered thumbnail.</param>
+        /// <param name="detailed">Whether to render a detailed view including buildings and objects, or a tiles-only view.</param>
+        /// <param name="includeCharacters">Whether to include characters in the rendered thumbnail.</param>
+        /// <return>A cached texture containing the map thumbnail, or <c>null</c> if the location has no map or is too large to render.</return>
         Texture2D? GetMapThumbnail(GameLocation location, int maxEdgePixels, bool detailed, bool includeCharacters);
 
         /// <summary>The destination's map thumbnail plus a source rectangle zoomed and centered on the arrival tile, so a plain image widget can show the arrival area zoomed in (like MTM's cards, minus the marker) instead of the whole map. The crop preserves the texture's aspect ratio; returns <c>null</c> if the map can't be rendered. Bind the tuple to a StardewUI <c>&lt;image sprite&gt;</c> (it accepts <c>Tuple&lt;Texture2D, Rectangle&gt;</c>), or use it as the sourceRectangle in <c>SpriteBatch.Draw</c>. Renders per the player's config; call OUTSIDE an active SpriteBatch. The texture is cache-owned; do not dispose it.</summary>
